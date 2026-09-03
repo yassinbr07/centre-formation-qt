@@ -114,6 +114,29 @@ bool Cours::ajouter()
     return query.exec();
 }
 
+int Cours::existeConflitHoraire(const QDateTime &debut, const QDateTime &fin,
+                                int idSalle, int idCoursExclu)
+{
+    QSqlQuery query(QSqlDatabase::database());
+    QString sql = "SELECT COUNT(*) FROM COURS WHERE ID_SALLE = :idSalle "
+                  "AND DATE_DEBUT < :fin AND DATE_FIN > :debut";
+    if (idCoursExclu >= 0) {
+        sql += " AND ID_COURS <> :idCoursExclu";
+    }
+
+    query.prepare(sql);
+    query.bindValue(":idSalle", idSalle);
+    query.bindValue(":debut", debut);
+    query.bindValue(":fin", fin);
+    if (idCoursExclu >= 0) {
+        query.bindValue(":idCoursExclu", idCoursExclu);
+    }
+    if (!query.exec() || !query.next()) {
+        return 0;
+    }
+    return query.value(0).toInt();
+}
+
 QSqlQueryModel *Cours::afficher()
 {
     QSqlQuery query(QSqlDatabase::database());

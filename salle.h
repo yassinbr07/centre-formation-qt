@@ -2,6 +2,7 @@
 #define SALLE_H
 
 #include <QString>
+#include <QDateTime>
 #include <QSqlQueryModel>
 
 class Salle
@@ -28,6 +29,7 @@ public:
 
     bool ajouter();
     QSqlQueryModel *afficher();
+    QSqlQueryModel *sallesDisponibles(const QDateTime &debut, const QDateTime &fin);
     QSqlQueryModel *statistiquesParEtat();
     QSqlQueryModel *rechercherTrier(const QString &nom,
                                     const QString &type,

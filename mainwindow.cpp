@@ -55,6 +55,35 @@ MainWindow::MainWindow(QWidget *parent)
     vueGraphiqueSalles->setRenderHint(QPainter::Antialiasing);
     layoutStatistiquesSalles->addWidget(vueGraphiqueSalles);
     ongletsSalles->addTab(pageStatistiquesSalles, "Statistiques");
+
+    QWidget *pageDisponibilitesSalles = new QWidget(ongletsSalles);
+    QVBoxLayout *layoutDisponibilites = new QVBoxLayout(pageDisponibilitesSalles);
+    QHBoxLayout *ligneDisponibilites = new QHBoxLayout();
+    QLabel *labelDebutDisponibilites = new QLabel("Debut", pageDisponibilitesSalles);
+    QLabel *labelFinDisponibilites = new QLabel("Fin", pageDisponibilitesSalles);
+    dateDebutDisponibilites = new QDateTimeEdit(pageDisponibilitesSalles);
+    dateFinDisponibilites = new QDateTimeEdit(pageDisponibilitesSalles);
+    boutonVerifierDisponibilites = new QPushButton("Verifier", pageDisponibilitesSalles);
+    boutonVerifierDisponibilites->setObjectName("boutonVerifierDisponibilites");
+    dateDebutDisponibilites->setCalendarPopup(true);
+    dateFinDisponibilites->setCalendarPopup(true);
+    dateDebutDisponibilites->setDisplayFormat("dd/MM/yyyy HH:mm");
+    dateFinDisponibilites->setDisplayFormat("dd/MM/yyyy HH:mm");
+    dateDebutDisponibilites->setDateTime(QDateTime::currentDateTime());
+    dateFinDisponibilites->setDateTime(dateDebutDisponibilites->dateTime().addSecs(3600));
+    ligneDisponibilites->addWidget(labelDebutDisponibilites);
+    ligneDisponibilites->addWidget(dateDebutDisponibilites);
+    ligneDisponibilites->addWidget(labelFinDisponibilites);
+    ligneDisponibilites->addWidget(dateFinDisponibilites);
+    ligneDisponibilites->addWidget(boutonVerifierDisponibilites);
+    layoutDisponibilites->addLayout(ligneDisponibilites);
+    tableDisponibilites = new QTableView(pageDisponibilitesSalles);
+    tableDisponibilites->setSelectionBehavior(QAbstractItemView::SelectRows);
+    tableDisponibilites->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    tableDisponibilites->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    tableDisponibilites->setAlternatingRowColors(true);
+    layoutDisponibilites->addWidget(tableDisponibilites);
+    ongletsSalles->addTab(pageDisponibilitesSalles, "Disponibilites");
     ui->horizontalLayoutSalles->addWidget(ongletsSalles);
 
     ongletsCours = new QTabWidget(ui->tabGestionCours);
@@ -149,6 +178,7 @@ MainWindow::MainWindow(QWidget *parent)
         "#pushButtonSupprimerCours:hover { background: #B93636; }"
         "#pushButtonViderCours { background: #64748B; }"
         "#pushButtonViderCours:hover { background: #475569; }"
+        "#boutonVerifierDisponibilites { background: #1677FF; color: white; min-height: 38px; border-radius: 6px; }"
         "QTableView { border: none; border-radius: 10px; gridline-color: #E7EDF3; "
         "selection-background-color: #DCEBFF; selection-color: #173B57; }"
         "QTableView::item { padding: 8px; }"
@@ -206,6 +236,8 @@ MainWindow::MainWindow(QWidget *parent)
             this, &MainWindow::chargerSalleSelectionnee);
         connect(ongletsSalles, &QTabWidget::currentChanged,
             this, &MainWindow::afficherStatistiquesSalle);
+            connect(boutonVerifierDisponibilites, &QPushButton::clicked,
+                this, &MainWindow::verifierDisponibilites);
         connect(ui->pushButtonRechercherSalle, &QPushButton::clicked,
             this, &MainWindow::rechercherSalles);
         connect(ui->pushButtonReinitialiserRechercheSalle, &QPushButton::clicked,
@@ -236,12 +268,14 @@ MainWindow::MainWindow(QWidget *parent)
         actualiserCours();
         rafraichirStatistiquesSalles();
         rafraichirStatistiquesCours();
+        verifierDisponibilites();
 }
 
 MainWindow::~MainWindow()
 {
     delete modelSalles;
     delete modelCours;
+    delete modelDisponibilites;
     delete ui;
 }
 
@@ -278,6 +312,20 @@ void MainWindow::actualiserListeSalles()
                                               idSalle);
     }
     delete toutesLesSalles;
+}
+
+void MainWindow::verifierDisponibilites()
+{
+    if (dateFinDisponibilites->dateTime() <= dateDebutDisponibilites->dateTime()) {
+        QMessageBox::warning(this, "Disponibilites", "La date de fin doit etre posterieure a la date de debut.");
+        return;
+    }
+
+    QSqlQueryModel *nouveauModele = Salle().sallesDisponibles(
+        dateDebutDisponibilites->dateTime(), dateFinDisponibilites->dateTime());
+    delete modelDisponibilites;
+    modelDisponibilites = nouveauModele;
+    tableDisponibilites->setModel(modelDisponibilites);
 }
 
 void MainWindow::actualiserCours()
@@ -747,6 +795,13 @@ void MainWindow::ajouterCours()
                 ui->dateTimeEditDebutCours->dateTime(), ui->dateTimeEditFinCours->dateTime(),
                 ui->spinBoxParticipantsCours->value(),
                 ui->comboBoxSalleCours->currentData().toInt());
+    if (cours.existeConflitHoraire(ui->dateTimeEditDebutCours->dateTime(),
+                                   ui->dateTimeEditFinCours->dateTime(),
+                                   ui->comboBoxSalleCours->currentData().toInt()) > 0) {
+        QMessageBox::warning(this, "Conflit horaire",
+                             "Cette salle est déjà occupée pendant cette période.");
+        return;
+    }
     if (cours.ajouter()) {
         QMessageBox::information(this, "Ajout", "Le cours a ete ajoute avec succes.");
         actualiserCours();
@@ -772,6 +827,14 @@ void MainWindow::modifierCours()
                 ui->dateTimeEditDebutCours->dateTime(), ui->dateTimeEditFinCours->dateTime(),
                 ui->spinBoxParticipantsCours->value(),
                 ui->comboBoxSalleCours->currentData().toInt());
+    if (cours.existeConflitHoraire(ui->dateTimeEditDebutCours->dateTime(),
+                                   ui->dateTimeEditFinCours->dateTime(),
+                                   ui->comboBoxSalleCours->currentData().toInt(),
+                                   idCoursSelectionne) > 0) {
+        QMessageBox::warning(this, "Conflit horaire",
+                             "Cette salle est déjà occupée pendant cette période.");
+        return;
+    }
     if (cours.modifier()) {
         QMessageBox::information(this, "Modification", "Le cours a ete modifie avec succes.");
         actualiserCours();

@@ -10,6 +10,9 @@ class QModelIndex;
 class QSqlQueryModel;
 class QChartView;
 class QTabWidget;
+class QDateTimeEdit;
+class QPushButton;
+class QTableView;
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -29,6 +32,7 @@ private:
     void actualiserSalles();
         void actualiserCours();
         void actualiserListeSalles();
+        void verifierDisponibilites();
         void rafraichirStatistiquesSalles();
         void rafraichirStatistiquesCours();
         void afficherStatistiquesSalle(int index);
@@ -65,6 +69,11 @@ private:
     QTabWidget *ongletsCours = nullptr;
     QChartView *vueGraphiqueSalles = nullptr;
     QChartView *vueGraphiqueCours = nullptr;
+    QDateTimeEdit *dateDebutDisponibilites = nullptr;
+    QDateTimeEdit *dateFinDisponibilites = nullptr;
+    QPushButton *boutonVerifierDisponibilites = nullptr;
+    QTableView *tableDisponibilites = nullptr;
+    QSqlQueryModel *modelDisponibilites = nullptr;
     int idSalleSelectionnee = -1;
         int idCoursSelectionne = -1;
 };

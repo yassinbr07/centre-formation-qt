@@ -112,6 +112,24 @@ QSqlQueryModel *Salle::afficher()
     return model;
 }
 
+QSqlQueryModel *Salle::sallesDisponibles(const QDateTime &debut, const QDateTime &fin)
+{
+    QSqlQuery query(QSqlDatabase::database());
+    query.prepare("SELECT s.ID_SALLE, s.NOM_SALLE, s.CAPACITE, s.TYPE_SALLE, "
+                  "s.LOCALISATION, s.ETAT FROM SALLE s "
+                  "WHERE s.ETAT = 'ACTIVE' AND NOT EXISTS ("
+                  "SELECT 1 FROM COURS c WHERE c.ID_SALLE = s.ID_SALLE "
+                  "AND c.DATE_DEBUT < :fin AND c.DATE_FIN > :debut) "
+                  "ORDER BY s.ID_SALLE");
+    query.bindValue(":debut", debut);
+    query.bindValue(":fin", fin);
+    query.exec();
+
+    QSqlQueryModel *model = new QSqlQueryModel();
+    model->setQuery(std::move(query));
+    return model;
+}
+
 QSqlQueryModel *Salle::statistiquesParEtat()
 {
     QSqlQuery query(QSqlDatabase::database());

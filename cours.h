@@ -30,6 +30,8 @@ public:
     void setIdSalle(int idSalle);
 
     bool ajouter();
+    int existeConflitHoraire(const QDateTime &debut, const QDateTime &fin,
+                             int idSalle, int idCoursExclu = -1);
     QSqlQueryModel *afficher();
     QSqlQueryModel *statistiquesParDomaine();
     QSqlQueryModel *rechercherTrier(const QString &intitule,
