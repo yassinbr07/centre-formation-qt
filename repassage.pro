@@ -12,12 +12,14 @@ SOURCES += \
     main.cpp \
     mainwindow.cpp \
     connection.cpp \
-    salle.cpp
+    salle.cpp \
+    cours.cpp
 
 HEADERS += \
     mainwindow.h \
     connection.h \
-    salle.h
+    salle.h \
+    cours.h
 
 FORMS += \
     mainwindow.ui
