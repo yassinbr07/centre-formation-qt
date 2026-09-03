@@ -1,0 +1,136 @@
+#include "salle.h"
+
+#include <QSqlDatabase>
+#include <QSqlQuery>
+
+#include <utility>
+
+Salle::Salle()
+    : idSalle(0)
+    , capacite(0)
+{
+}
+
+Salle::Salle(int idSalle, const QString &nomSalle, int capacite,
+             const QString &typeSalle, const QString &localisation,
+             const QString &etat)
+    : idSalle(idSalle)
+    , nomSalle(nomSalle)
+    , capacite(capacite)
+    , typeSalle(typeSalle)
+    , localisation(localisation)
+    , etat(etat)
+{
+}
+
+int Salle::getIdSalle() const
+{
+    return idSalle;
+}
+
+QString Salle::getNomSalle() const
+{
+    return nomSalle;
+}
+
+int Salle::getCapacite() const
+{
+    return capacite;
+}
+
+QString Salle::getTypeSalle() const
+{
+    return typeSalle;
+}
+
+QString Salle::getLocalisation() const
+{
+    return localisation;
+}
+
+QString Salle::getEtat() const
+{
+    return etat;
+}
+
+void Salle::setIdSalle(int idSalle)
+{
+    this->idSalle = idSalle;
+}
+
+void Salle::setNomSalle(const QString &nomSalle)
+{
+    this->nomSalle = nomSalle;
+}
+
+void Salle::setCapacite(int capacite)
+{
+    this->capacite = capacite;
+}
+
+void Salle::setTypeSalle(const QString &typeSalle)
+{
+    this->typeSalle = typeSalle;
+}
+
+void Salle::setLocalisation(const QString &localisation)
+{
+    this->localisation = localisation;
+}
+
+void Salle::setEtat(const QString &etat)
+{
+    this->etat = etat;
+}
+
+bool Salle::ajouter()
+{
+    QSqlQuery query(QSqlDatabase::database());
+    query.prepare("INSERT INTO SALLE (ID_SALLE, NOM_SALLE, CAPACITE, TYPE_SALLE, LOCALISATION, ETAT) "
+                  "VALUES (:idSalle, :nomSalle, :capacite, :typeSalle, :localisation, :etat)");
+    query.bindValue(":idSalle", idSalle);
+    query.bindValue(":nomSalle", nomSalle);
+    query.bindValue(":capacite", capacite);
+    query.bindValue(":typeSalle", typeSalle);
+    query.bindValue(":localisation", localisation);
+    query.bindValue(":etat", etat);
+
+    return query.exec();
+}
+
+QSqlQueryModel *Salle::afficher()
+{
+    QSqlQuery query(QSqlDatabase::database());
+    query.prepare("SELECT ID_SALLE, NOM_SALLE, CAPACITE, TYPE_SALLE, LOCALISATION, ETAT "
+                  "FROM SALLE");
+    query.exec();
+
+    QSqlQueryModel *model = new QSqlQueryModel();
+    model->setQuery(std::move(query));
+    return model;
+}
+
+bool Salle::modifier()
+{
+    QSqlQuery query(QSqlDatabase::database());
+    query.prepare("UPDATE SALLE SET NOM_SALLE = :nomSalle, CAPACITE = :capacite, "
+                  "TYPE_SALLE = :typeSalle, LOCALISATION = :localisation, ETAT = :etat "
+                  "WHERE ID_SALLE = :idSalle");
+    query.bindValue(":nomSalle", nomSalle);
+    query.bindValue(":capacite", capacite);
+    query.bindValue(":typeSalle", typeSalle);
+    query.bindValue(":localisation", localisation);
+    query.bindValue(":etat", etat);
+    query.bindValue(":idSalle", idSalle);
+
+    return query.exec();
+}
+
+bool Salle::supprimer(int idSalle)
+{
+    QSqlQuery query(QSqlDatabase::database());
+    query.prepare("DELETE FROM SALLE WHERE ID_SALLE = :idSalle");
+    query.bindValue(":idSalle", idSalle);
+
+    return query.exec();
+}

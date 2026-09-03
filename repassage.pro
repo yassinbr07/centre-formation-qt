@@ -11,11 +11,13 @@ CONFIG += c++17
 SOURCES += \
     main.cpp \
     mainwindow.cpp \
-    connection.cpp
+    connection.cpp \
+    salle.cpp
 
 HEADERS += \
     mainwindow.h \
-    connection.h
+    connection.h \
+    salle.h
 
 FORMS += \
     mainwindow.ui
