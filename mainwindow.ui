@@ -10,10 +10,291 @@
     <height>600</height>
    </rect>
   </property>
+   <property name="minimumSize">
+    <size>
+      <width>1100</width>
+      <height>700</height>
+    </size>
+   </property>
   <property name="windowTitle">
    <string>MainWindow</string>
   </property>
-  <widget class="QWidget" name="centralwidget"/>
+    <widget class="QWidget" name="centralwidget">
+     <layout class="QVBoxLayout" name="verticalLayoutCentral">
+            <property name="spacing">
+             <number>0</number>
+            </property>
+            <property name="leftMargin">
+             <number>0</number>
+            </property>
+            <property name="topMargin">
+             <number>0</number>
+            </property>
+            <property name="rightMargin">
+             <number>0</number>
+            </property>
+            <property name="bottomMargin">
+             <number>0</number>
+            </property>
+          <item>
+            <widget class="QWidget" name="headerWidget" native="true">
+             <layout class="QVBoxLayout" name="verticalLayoutHeader">
+               <property name="leftMargin">
+                <number>32</number>
+               </property>
+               <property name="topMargin">
+                <number>24</number>
+               </property>
+               <property name="rightMargin">
+                <number>32</number>
+               </property>
+               <property name="bottomMargin">
+                <number>24</number>
+               </property>
+               <item>
+                <widget class="QLabel" name="labelTitreApplication">
+                  <property name="text">
+                   <string>Centre de Formation</string>
+                  </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="labelSousTitreApplication">
+                  <property name="text">
+                   <string>Gestion des cours et des salles</string>
+                  </property>
+                </widget>
+               </item>
+             </layout>
+            </widget>
+          </item>
+        <item>
+         <widget class="QTabWidget" name="tabWidget">
+            <property name="currentIndex">
+             <number>0</number>
+            </property>
+            <widget class="QWidget" name="tabGestionSalles">
+             <attribute name="title">
+                <string>Gestion des salles</string>
+             </attribute>
+             <layout class="QVBoxLayout" name="verticalLayoutTabSalle">
+              <item>
+               <layout class="QVBoxLayout" name="verticalLayoutIntroductionSalle">
+                <item>
+                 <widget class="QLabel" name="labelTitreGestionSalles">
+                  <property name="text">
+                   <string>Gestion des salles</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="labelDescriptionGestionSalles">
+                  <property name="text">
+                   <string>Ajouter, modifier et consulter les salles</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+             <layout class="QHBoxLayout" name="horizontalLayoutSalles">
+                <item>
+                 <widget class="QWidget" name="widgetFormulaireSalle" native="true">
+                  <property name="minimumSize">
+                   <size>
+                              <width>360</width>
+                    <height>0</height>
+                   </size>
+                  </property>
+                           <property name="maximumSize">
+                            <size>
+                              <width>430</width>
+                              <height>16777215</height>
+                            </size>
+                           </property>
+                           <property name="sizePolicy">
+                            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                              <horstretch>0</horstretch>
+                              <verstretch>0</verstretch>
+                            </sizepolicy>
+                           </property>
+                    <layout class="QVBoxLayout" name="verticalLayoutFormulaireSalle">
+                     <item>
+                        <layout class="QFormLayout" name="formLayoutSalle">
+                         <item row="0" column="0">
+                            <widget class="QLabel" name="labelNomSalle">
+                             <property name="text">
+                                <string>Nom</string>
+                             </property>
+                            </widget>
+                         </item>
+                         <item row="0" column="1">
+                            <widget class="QLineEdit" name="lineEditNomSalle"/>
+                         </item>
+                         <item row="1" column="0">
+                            <widget class="QLabel" name="labelCapacite">
+                             <property name="text">
+                                <string>Capacite</string>
+                             </property>
+                            </widget>
+                         </item>
+                         <item row="1" column="1">
+                            <widget class="QSpinBox" name="spinBoxCapacite">
+                             <property name="minimum">
+                                <number>1</number>
+                             </property>
+                             <property name="maximum">
+                                <number>2147483647</number>
+                             </property>
+                            </widget>
+                         </item>
+                         <item row="2" column="0">
+                            <widget class="QLabel" name="labelTypeSalle">
+                             <property name="text">
+                                <string>Type</string>
+                             </property>
+                            </widget>
+                         </item>
+                         <item row="2" column="1">
+                            <widget class="QComboBox" name="comboBoxTypeSalle">
+                             <item>
+                                <property name="text">
+                                 <string>INFORMATIQUE</string>
+                                </property>
+                             </item>
+                             <item>
+                                <property name="text">
+                                 <string>CONFERENCE</string>
+                                </property>
+                             </item>
+                             <item>
+                                <property name="text">
+                                 <string>FORMATION</string>
+                                </property>
+                             </item>
+                            </widget>
+                         </item>
+                         <item row="3" column="0">
+                            <widget class="QLabel" name="labelLocalisation">
+                             <property name="text">
+                                <string>Localisation</string>
+                             </property>
+                            </widget>
+                         </item>
+                         <item row="3" column="1">
+                            <widget class="QLineEdit" name="lineEditLocalisation"/>
+                         </item>
+                         <item row="4" column="0">
+                            <widget class="QLabel" name="labelEtat">
+                             <property name="text">
+                                <string>Etat</string>
+                             </property>
+                            </widget>
+                         </item>
+                         <item row="4" column="1">
+                            <widget class="QComboBox" name="comboBoxEtat">
+                             <item>
+                                <property name="text">
+                                 <string>ACTIVE</string>
+                                </property>
+                             </item>
+                             <item>
+                                <property name="text">
+                                 <string>MAINTENANCE</string>
+                                </property>
+                             </item>
+                             <item>
+                                <property name="text">
+                                 <string>HORS_SERVICE</string>
+                                </property>
+                             </item>
+                            </widget>
+                         </item>
+                        </layout>
+                     </item>
+                     <item>
+                        <layout class="QVBoxLayout" name="verticalLayoutBoutonsSalle">
+                         <item>
+                            <widget class="QPushButton" name="pushButtonAjouterSalle">
+                             <property name="text">
+                                <string>Ajouter</string>
+                             </property>
+                            </widget>
+                         </item>
+                         <item>
+                            <widget class="QPushButton" name="pushButtonModifierSalle">
+                             <property name="text">
+                                <string>Modifier</string>
+                             </property>
+                            </widget>
+                         </item>
+                         <item>
+                            <widget class="QPushButton" name="pushButtonSupprimerSalle">
+                             <property name="text">
+                                <string>Supprimer</string>
+                             </property>
+                            </widget>
+                         </item>
+                         <item>
+                            <widget class="QPushButton" name="pushButtonViderSalle">
+                             <property name="text">
+                                <string>Vider</string>
+                             </property>
+                            </widget>
+                         </item>
+                        </layout>
+                     </item>
+                     <item>
+                        <spacer name="verticalSpacerSalle">
+                         <property name="orientation">
+                            <enum>Qt::Vertical</enum>
+                         </property>
+                         <property name="sizeHint" stdset="0">
+                            <size>
+                             <width>20</width>
+                             <height>40</height>
+                            </size>
+                         </property>
+                        </spacer>
+                     </item>
+                    </layout>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QTableView" name="tableViewSalles">
+                    <property name="minimumSize">
+                     <size>
+                      <width>650</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="sizePolicy">
+                     <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                      <horstretch>1</horstretch>
+                      <verstretch>1</verstretch>
+                     </sizepolicy>
+                    </property>
+                    <property name="selectionBehavior">
+                     <enum>QAbstractItemView::SelectRows</enum>
+                    </property>
+                    <property name="editTriggers">
+                     <set>QAbstractItemView::NoEditTriggers</set>
+                    </property>
+                 </widget>
+                </item>
+             </layout>
+              </item>
+             </layout>
+            </widget>
+            <widget class="QWidget" name="tabGestionCours">
+             <attribute name="title">
+                <string>Gestion des cours</string>
+             </attribute>
+            </widget>
+         </widget>
+        </item>
+     </layout>
+    </widget>
   <widget class="QMenuBar" name="menubar">
    <property name="geometry">
     <rect>

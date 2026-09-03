@@ -86,9 +86,10 @@ void Salle::setEtat(const QString &etat)
 bool Salle::ajouter()
 {
     QSqlQuery query(QSqlDatabase::database());
-    query.prepare("INSERT INTO SALLE (ID_SALLE, NOM_SALLE, CAPACITE, TYPE_SALLE, LOCALISATION, ETAT) "
-                  "VALUES (:idSalle, :nomSalle, :capacite, :typeSalle, :localisation, :etat)");
-    query.bindValue(":idSalle", idSalle);
+    query.prepare("INSERT INTO SALLE "
+                  "(ID_SALLE, NOM_SALLE, CAPACITE, TYPE_SALLE, LOCALISATION, ETAT) "
+                  "VALUES (SEQ_SALLE.NEXTVAL, :nomSalle, :capacite, :typeSalle, "
+                  ":localisation, :etat)");
     query.bindValue(":nomSalle", nomSalle);
     query.bindValue(":capacite", capacite);
     query.bindValue(":typeSalle", typeSalle);
@@ -102,7 +103,7 @@ QSqlQueryModel *Salle::afficher()
 {
     QSqlQuery query(QSqlDatabase::database());
     query.prepare("SELECT ID_SALLE, NOM_SALLE, CAPACITE, TYPE_SALLE, LOCALISATION, ETAT "
-                  "FROM SALLE");
+                  "FROM SALLE ORDER BY ID_SALLE");
     query.exec();
 
     QSqlQueryModel *model = new QSqlQueryModel();
