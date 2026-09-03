@@ -126,6 +126,18 @@ QSqlQueryModel *Cours::afficher()
     return model;
 }
 
+QSqlQueryModel *Cours::statistiquesParDomaine()
+{
+    QSqlQuery query(QSqlDatabase::database());
+    query.prepare("SELECT DOMAINE, COUNT(*) AS TOTAL FROM COURS "
+                  "GROUP BY DOMAINE ORDER BY DOMAINE");
+    query.exec();
+
+    QSqlQueryModel *model = new QSqlQueryModel();
+    model->setQuery(std::move(query));
+    return model;
+}
+
 QSqlQueryModel *Cours::rechercherTrier(const QString &intitule, const QString &domaine,
                                        int idSalle, const QString &critereTri,
                                        bool croissant)

@@ -3,22 +3,63 @@
 #include "salle.h"
 #include "cours.h"
 
+#include <QFrame>
+#include <QFont>
 #include <QItemSelectionModel>
 #include <QHeaderView>
 #include <QMessageBox>
 #include <QModelIndex>
 #include <QPalette>
+#include <QPainter>
+#include <QPointer>
 #include <QSqlQueryModel>
+#include <QTabWidget>
+#include <QVBoxLayout>
+
+#include <QtCharts/QBarCategoryAxis>
+#include <QtCharts/QBarSeries>
+#include <QtCharts/QBarSet>
+#include <QtCharts/QChart>
+#include <QtCharts/QChartView>
+#include <QtCharts/QPieSeries>
+#include <QtCharts/QPieSlice>
+#include <QtCharts/QValueAxis>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
     , modelSalles(nullptr)
     , modelCours(nullptr)
+    , ongletsSalles(nullptr)
+    , ongletsCours(nullptr)
+    , vueGraphiqueSalles(nullptr)
+    , vueGraphiqueCours(nullptr)
     , idSalleSelectionnee(-1)
     , idCoursSelectionne(-1)
 {
     ui->setupUi(this);
+
+    ongletsSalles = new QTabWidget(ui->tabGestionSalles);
+    ui->horizontalLayoutSalles->removeWidget(ui->widgetTableauSalles);
+    ongletsSalles->addTab(ui->widgetTableauSalles, "Liste");
+    QWidget *pageStatistiquesSalles = new QWidget(ongletsSalles);
+    QVBoxLayout *layoutStatistiquesSalles = new QVBoxLayout(pageStatistiquesSalles);
+    vueGraphiqueSalles = new QChartView(pageStatistiquesSalles);
+    vueGraphiqueSalles->setRenderHint(QPainter::Antialiasing);
+    layoutStatistiquesSalles->addWidget(vueGraphiqueSalles);
+    ongletsSalles->addTab(pageStatistiquesSalles, "Statistiques");
+    ui->horizontalLayoutSalles->addWidget(ongletsSalles);
+
+    ongletsCours = new QTabWidget(ui->tabGestionCours);
+    ui->horizontalLayoutCours->removeWidget(ui->widgetTableauCours);
+    ongletsCours->addTab(ui->widgetTableauCours, "Liste");
+    QWidget *pageStatistiquesCours = new QWidget(ongletsCours);
+    QVBoxLayout *layoutStatistiquesCours = new QVBoxLayout(pageStatistiquesCours);
+    vueGraphiqueCours = new QChartView(pageStatistiquesCours);
+    vueGraphiqueCours->setRenderHint(QPainter::Antialiasing);
+    layoutStatistiquesCours->addWidget(vueGraphiqueCours);
+    ongletsCours->addTab(pageStatistiquesCours, "Statistiques");
+    ui->horizontalLayoutCours->addWidget(ongletsCours);
 
     setMinimumSize(1100, 700);
     ui->widgetFormulaireSalle->setMinimumWidth(360);
@@ -154,6 +195,8 @@ MainWindow::MainWindow(QWidget *parent)
             this, &MainWindow::viderFormulaire);
     connect(ui->tableViewSalles, &QTableView::clicked,
             this, &MainWindow::chargerSalleSelectionnee);
+        connect(ongletsSalles, &QTabWidget::currentChanged,
+            this, &MainWindow::afficherStatistiquesSalle);
         connect(ui->pushButtonRechercherSalle, &QPushButton::clicked,
             this, &MainWindow::rechercherSalles);
         connect(ui->pushButtonReinitialiserRechercheSalle, &QPushButton::clicked,
@@ -168,6 +211,8 @@ MainWindow::MainWindow(QWidget *parent)
             this, &MainWindow::viderFormulaireCours);
         connect(ui->tableViewCours, &QTableView::clicked,
             this, &MainWindow::chargerCoursSelectionne);
+            connect(ongletsCours, &QTabWidget::currentChanged,
+                this, &MainWindow::afficherStatistiquesCours);
             connect(ui->pushButtonRechercherCours, &QPushButton::clicked,
                 this, &MainWindow::rechercherCours);
             connect(ui->pushButtonReinitialiserRechercheCours, &QPushButton::clicked,
@@ -176,6 +221,8 @@ MainWindow::MainWindow(QWidget *parent)
     actualiserSalles();
         actualiserListeSalles();
         actualiserCours();
+        rafraichirStatistiquesSalles();
+        rafraichirStatistiquesCours();
 }
 
 MainWindow::~MainWindow()
@@ -231,6 +278,157 @@ void MainWindow::actualiserCours()
     delete modelCours;
     modelCours = nouveauModele;
     ui->tableViewCours->setModel(modelCours);
+}
+
+void MainWindow::rafraichirStatistiquesSalles()
+{
+    QSqlQueryModel *model = Salle().statistiquesParEtat();
+    QPointer<QChart> ancienGraphique = vueGraphiqueSalles->chart();
+
+    QChart *graphique = new QChart();
+    graphique->setTitle(QString::fromUtf8("Répartition des salles par état"));
+    graphique->setTitleBrush(QBrush(QColor("#173B57")));
+    graphique->setTheme(QChart::ChartThemeBlueCerulean);
+    graphique->setBackgroundBrush(QBrush(Qt::white));
+    vueGraphiqueSalles->setBackgroundBrush(QBrush(Qt::white));
+    vueGraphiqueSalles->setFrameShape(QFrame::NoFrame);
+    vueGraphiqueSalles->setStyleSheet("background-color: #FFFFFF; border: none;");
+
+    QPieSeries *serie = new QPieSeries();
+    QStringList etats;
+    QList<int> totaux;
+    int totalGeneral = 0;
+    for (int row = 0; row < model->rowCount(); ++row) {
+        etats.append(model->data(model->index(row, 0)).toString());
+        const int total = model->data(model->index(row, 1)).toInt();
+        totaux.append(total);
+        totalGeneral += total;
+    }
+
+    for (int row = 0; row < etats.size(); ++row) {
+        const QString etat = etats.at(row);
+        const int total = totaux.at(row);
+        const double pourcentage = totalGeneral > 0
+                                        ? total * 100.0 / totalGeneral
+                                        : 0.0;
+        QString textePourcentage = QString::number(pourcentage, 'f', 1);
+        while (textePourcentage.endsWith('0')) {
+            textePourcentage.chop(1);
+        }
+        if (textePourcentage.endsWith('.')) {
+            textePourcentage.chop(1);
+        }
+
+        QPieSlice *part = serie->append(etat, total);
+        part->setLabel(QString("%1 : %2 (%3 %%)")
+                           .arg(etat)
+                           .arg(total)
+                           .arg(textePourcentage));
+        part->setLabelVisible(true);
+        part->setLabelColor(QColor("#1F2937"));
+        if (etat == "ACTIVE") {
+            part->setBrush(QColor("#22A06B"));
+        } else if (etat == "MAINTENANCE") {
+            part->setBrush(QColor("#F59E0B"));
+        } else if (etat == "HORS_SERVICE") {
+            part->setBrush(QColor("#D64545"));
+        }
+    }
+
+    if (serie->count() > 0) {
+        graphique->addSeries(serie);
+        graphique->legend()->setVisible(true);
+        graphique->legend()->setAlignment(Qt::AlignBottom);
+        graphique->legend()->setLabelColor(QColor("#1F2937"));
+    }
+    QFont titreSalles = graphique->titleFont();
+    titreSalles.setBold(true);
+    graphique->setTitleFont(titreSalles);
+    graphique->setTitle(QString::fromUtf8("Répartition des salles par état"));
+    vueGraphiqueSalles->setChart(graphique);
+    if (ancienGraphique) {
+        ancienGraphique->deleteLater();
+    }
+    delete model;
+}
+
+void MainWindow::rafraichirStatistiquesCours()
+{
+    QSqlQueryModel *model = Cours().statistiquesParDomaine();
+    QPointer<QChart> ancienGraphique = vueGraphiqueCours->chart();
+
+    QChart *graphique = new QChart();
+    graphique->setTitle("Nombre de cours par domaine");
+    graphique->setTitleBrush(QBrush(QColor("#173B57")));
+    graphique->setTheme(QChart::ChartThemeBlueCerulean);
+    graphique->setBackgroundBrush(QBrush(Qt::white));
+    vueGraphiqueCours->setBackgroundBrush(QBrush(Qt::white));
+    vueGraphiqueCours->setFrameShape(QFrame::NoFrame);
+    vueGraphiqueCours->setStyleSheet("background-color: #FFFFFF; border: none;");
+
+    QBarSeries *serie = new QBarSeries();
+    QBarSet *barres = new QBarSet("Cours");
+    barres->setColor(QColor("#1677FF"));
+    QStringList domaines;
+    int maximum = 0;
+    for (int row = 0; row < model->rowCount(); ++row) {
+        domaines.append(model->data(model->index(row, 0)).toString());
+        const int total = model->data(model->index(row, 1)).toInt();
+        barres->append(total);
+        maximum = qMax(maximum, total);
+    }
+
+    if (domaines.isEmpty()) {
+        graphique->setTitle("Nombre de cours par domaine");
+    } else {
+        serie->append(barres);
+        serie->setLabelsVisible(true);
+        serie->setLabelsFormat("@value");
+        serie->setLabelsPosition(QAbstractBarSeries::LabelsOutsideEnd);
+        graphique->addSeries(serie);
+
+        QBarCategoryAxis *axeHorizontal = new QBarCategoryAxis();
+        axeHorizontal->append(domaines);
+        axeHorizontal->setLabelsBrush(QBrush(QColor("#334155")));
+        axeHorizontal->setTitleBrush(QBrush(QColor("#334155")));
+        graphique->addAxis(axeHorizontal, Qt::AlignBottom);
+        serie->attachAxis(axeHorizontal);
+
+        QValueAxis *axeVertical = new QValueAxis();
+        axeVertical->setRange(0, qMax(1, maximum));
+        axeVertical->setTickCount(qMax(2, maximum + 1));
+        axeVertical->setLabelFormat("%d");
+        axeVertical->setLabelsBrush(QBrush(QColor("#334155")));
+        axeVertical->setTitleBrush(QBrush(QColor("#334155")));
+        graphique->addAxis(axeVertical, Qt::AlignLeft);
+        serie->attachAxis(axeVertical);
+        graphique->legend()->setVisible(true);
+        graphique->legend()->setAlignment(Qt::AlignBottom);
+        graphique->legend()->setLabelColor(QColor("#1F2937"));
+    }
+    QFont titreCours = graphique->titleFont();
+    titreCours.setBold(true);
+    graphique->setTitleFont(titreCours);
+    graphique->setTitle("Nombre de cours par domaine");
+    vueGraphiqueCours->setChart(graphique);
+    if (ancienGraphique) {
+        ancienGraphique->deleteLater();
+    }
+    delete model;
+}
+
+void MainWindow::afficherStatistiquesSalle(int index)
+{
+    if (index == 1) {
+        rafraichirStatistiquesSalles();
+    }
+}
+
+void MainWindow::afficherStatistiquesCours(int index)
+{
+    if (index == 1) {
+        rafraichirStatistiquesCours();
+    }
 }
 
 void MainWindow::rechercherSalles()
@@ -307,6 +505,7 @@ void MainWindow::ajouterSalle()
         QMessageBox::information(this, "Ajout", "La salle a ete ajoutee avec succes.");
         actualiserSalles();
         actualiserListeSalles();
+        rafraichirStatistiquesSalles();
         viderFormulaire();
     } else {
         QMessageBox::critical(this, "Ajout", "Impossible d'ajouter la salle.");
@@ -332,6 +531,7 @@ void MainWindow::modifierSalle()
         QMessageBox::information(this, "Modification", "La salle a ete modifiee avec succes.");
         actualiserSalles();
         actualiserListeSalles();
+        rafraichirStatistiquesSalles();
         viderFormulaire();
     } else {
         QMessageBox::critical(this, "Modification", "Impossible de modifier la salle.");
@@ -357,6 +557,7 @@ void MainWindow::supprimerSalle()
         QMessageBox::information(this, "Suppression", "La salle a ete supprimee avec succes.");
         actualiserSalles();
         actualiserListeSalles();
+        rafraichirStatistiquesSalles();
         viderFormulaire();
     } else {
         QMessageBox::critical(this, "Suppression", "Impossible de supprimer la salle.");
@@ -438,6 +639,7 @@ void MainWindow::ajouterCours()
     if (cours.ajouter()) {
         QMessageBox::information(this, "Ajout", "Le cours a ete ajoute avec succes.");
         actualiserCours();
+        rafraichirStatistiquesCours();
         viderFormulaireCours();
     } else {
         QMessageBox::critical(this, "Ajout", "Impossible d'ajouter le cours.");
@@ -462,6 +664,7 @@ void MainWindow::modifierCours()
     if (cours.modifier()) {
         QMessageBox::information(this, "Modification", "Le cours a ete modifie avec succes.");
         actualiserCours();
+        rafraichirStatistiquesCours();
         viderFormulaireCours();
     } else {
         QMessageBox::critical(this, "Modification", "Impossible de modifier le cours.");
@@ -483,6 +686,7 @@ void MainWindow::supprimerCours()
     if (cours.supprimer(idCoursSelectionne)) {
         QMessageBox::information(this, "Suppression", "Le cours a ete supprime avec succes.");
         actualiserCours();
+        rafraichirStatistiquesCours();
         viderFormulaireCours();
     } else {
         QMessageBox::critical(this, "Suppression", "Impossible de supprimer le cours.");

@@ -31,6 +31,7 @@ public:
 
     bool ajouter();
     QSqlQueryModel *afficher();
+    QSqlQueryModel *statistiquesParDomaine();
     QSqlQueryModel *rechercherTrier(const QString &intitule,
                                     const QString &domaine,
                                     int idSalle,

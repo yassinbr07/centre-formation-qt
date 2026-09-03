@@ -6,6 +6,8 @@
 class QItemSelection;
 class QModelIndex;
 class QSqlQueryModel;
+class QChartView;
+class QTabWidget;
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -25,6 +27,10 @@ private:
     void actualiserSalles();
         void actualiserCours();
         void actualiserListeSalles();
+        void rafraichirStatistiquesSalles();
+        void rafraichirStatistiquesCours();
+        void afficherStatistiquesSalle(int index);
+        void afficherStatistiquesCours(int index);
     void rechercherSalles();
     void rechercherCours();
     void reinitialiserRechercheSalle();
@@ -45,9 +51,13 @@ private slots:
         void chargerCoursSelectionne(const QModelIndex &index);
 
 private:
-    Ui::MainWindow *ui;
-    QSqlQueryModel *modelSalles;
-        QSqlQueryModel *modelCours;
+    Ui::MainWindow *ui = nullptr;
+    QSqlQueryModel *modelSalles = nullptr;
+    QSqlQueryModel *modelCours = nullptr;
+    QTabWidget *ongletsSalles = nullptr;
+    QTabWidget *ongletsCours = nullptr;
+    QChartView *vueGraphiqueSalles = nullptr;
+    QChartView *vueGraphiqueCours = nullptr;
     int idSalleSelectionnee = -1;
         int idCoursSelectionne = -1;
 };

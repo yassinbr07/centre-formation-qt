@@ -112,6 +112,18 @@ QSqlQueryModel *Salle::afficher()
     return model;
 }
 
+QSqlQueryModel *Salle::statistiquesParEtat()
+{
+    QSqlQuery query(QSqlDatabase::database());
+    query.prepare("SELECT ETAT, COUNT(*) AS TOTAL FROM SALLE "
+                  "GROUP BY ETAT ORDER BY ETAT");
+    query.exec();
+
+    QSqlQueryModel *model = new QSqlQueryModel();
+    model->setQuery(std::move(query));
+    return model;
+}
+
 QSqlQueryModel *Salle::rechercherTrier(const QString &nom, const QString &type,
                                        const QString &etat, int capaciteMin,
                                        const QString &critereTri, bool croissant)

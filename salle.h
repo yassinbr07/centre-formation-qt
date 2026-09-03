@@ -28,6 +28,7 @@ public:
 
     bool ajouter();
     QSqlQueryModel *afficher();
+    QSqlQueryModel *statistiquesParEtat();
     QSqlQueryModel *rechercherTrier(const QString &nom,
                                     const QString &type,
                                     const QString &etat,
