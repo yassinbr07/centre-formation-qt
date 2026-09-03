@@ -66,9 +66,12 @@ MainWindow::MainWindow(QWidget *parent)
         "#labelDescriptionGestionSalles { color: #64748B; font-size: 14px; }"
         "#widgetFormulaireSalle, #tableViewSalles { background: white; border: 1px solid #D5DEE8; "
         "border-radius: 10px; }"
-        "#widgetFormulaireSalle QLabel { color: #334155; background: transparent; font-size: 13px; }"
+        "#widgetFormulaireSalle QLabel, #widgetTableauSalles QLabel, #widgetFormulaireCours QLabel, #widgetTableauCours QLabel { color: #334155; background: transparent; font-size: 13px; }"
+        "#widgetTableauSalles, #widgetTableauCours { background: white; border: 1px solid #D5DEE8; border-radius: 10px; }"
         "QLineEdit, QSpinBox, QComboBox { background-color: white; color: #1F2937; "
         "border: 1px solid #CBD5E1; border-radius: 6px; min-height: 36px; padding-left: 8px; }"
+        "QDateTimeEdit { background-color: white; color: #1F2937; border: 1px solid #CBD5E1; "
+        "border-radius: 6px; min-height: 36px; padding-left: 8px; }"
         "QLineEdit:focus, QSpinBox:focus, QComboBox:focus { border: 1px solid #1677FF; }"
         "QPushButton { min-height: 40px; color: white; border: none; border-radius: 6px; "
         "font-size: 14px; font-weight: 600; padding: 0 16px; }"
@@ -80,6 +83,12 @@ MainWindow::MainWindow(QWidget *parent)
         "#pushButtonSupprimerSalle:hover { background: #B93636; }"
         "#pushButtonViderSalle { background: #64748B; }"
         "#pushButtonViderSalle:hover { background: #475569; }"
+        "#labelTitreGestionCours { color: #173B57; font-size: 22px; font-weight: 700; }"
+        "#labelDescriptionGestionCours { color: #64748B; font-size: 14px; }"
+        "#pushButtonRechercherSalle, #pushButtonRechercherCours { min-width: 130px; min-height: 38px; color: white; background: #1677FF; border-radius: 6px; }"
+        "#pushButtonRechercherSalle:hover, #pushButtonRechercherCours:hover { background: #0D5FCC; }"
+        "#pushButtonReinitialiserRechercheSalle, #pushButtonReinitialiserRechercheCours { min-width: 130px; min-height: 38px; color: white; background: #64748B; border-radius: 6px; }"
+        "#pushButtonReinitialiserRechercheSalle:hover, #pushButtonReinitialiserRechercheCours:hover { background: #475569; }"
         "#widgetFormulaireCours, #tableViewCours { background: white; border: 1px solid #D5DEE8; border-radius: 10px; }"
         "#widgetFormulaireCours QLabel { color: #334155; background: transparent; font-size: 13px; }"
         "#pushButtonAjouterCours { background: #22A06B; }"
@@ -145,6 +154,10 @@ MainWindow::MainWindow(QWidget *parent)
             this, &MainWindow::viderFormulaire);
     connect(ui->tableViewSalles, &QTableView::clicked,
             this, &MainWindow::chargerSalleSelectionnee);
+        connect(ui->pushButtonRechercherSalle, &QPushButton::clicked,
+            this, &MainWindow::rechercherSalles);
+        connect(ui->pushButtonReinitialiserRechercheSalle, &QPushButton::clicked,
+            this, &MainWindow::reinitialiserRechercheSalle);
         connect(ui->pushButtonAjouterCours, &QPushButton::clicked,
             this, &MainWindow::ajouterCours);
         connect(ui->pushButtonModifierCours, &QPushButton::clicked,
@@ -155,6 +168,10 @@ MainWindow::MainWindow(QWidget *parent)
             this, &MainWindow::viderFormulaireCours);
         connect(ui->tableViewCours, &QTableView::clicked,
             this, &MainWindow::chargerCoursSelectionne);
+            connect(ui->pushButtonRechercherCours, &QPushButton::clicked,
+                this, &MainWindow::rechercherCours);
+            connect(ui->pushButtonReinitialiserRechercheCours, &QPushButton::clicked,
+                this, &MainWindow::reinitialiserRechercheCours);
 
     actualiserSalles();
         actualiserListeSalles();
@@ -170,43 +187,90 @@ MainWindow::~MainWindow()
 
 void MainWindow::actualiserSalles()
 {
-    QSqlQueryModel *nouveauModele = Salle().afficher();
-    delete modelSalles;
-    modelSalles = nouveauModele;
-    ui->tableViewSalles->setModel(modelSalles);
-    ui->tableViewSalles->resizeColumnsToContents();
+    rechercherSalles();
 }
 
 void MainWindow::actualiserListeSalles()
 {
     ui->comboBoxSalleCours->clear();
+    ui->comboBoxFiltreSalleCours->clear();
+    ui->comboBoxFiltreSalleCours->addItem("TOUTES", -1);
 
-    if (modelSalles == nullptr) {
+    QSqlQueryModel *toutesLesSalles = Salle().afficher();
+    if (toutesLesSalles == nullptr) {
         return;
     }
 
-    for (int row = 0; row < modelSalles->rowCount(); ++row) {
-        const QString etat = modelSalles->data(modelSalles->index(row, 5)).toString();
+    for (int row = 0; row < toutesLesSalles->rowCount(); ++row) {
+        const QString etat = toutesLesSalles->data(toutesLesSalles->index(row, 5)).toString();
         if (etat != "ACTIVE") {
             continue;
         }
 
-        const int idSalle = modelSalles->data(modelSalles->index(row, 0)).toInt();
-        const QString nomSalle = modelSalles->data(modelSalles->index(row, 1)).toString();
-        const int capacite = modelSalles->data(modelSalles->index(row, 2)).toInt();
+        const int idSalle = toutesLesSalles->data(toutesLesSalles->index(row, 0)).toInt();
+        const QString nomSalle = toutesLesSalles->data(toutesLesSalles->index(row, 1)).toString();
+        const int capacite = toutesLesSalles->data(toutesLesSalles->index(row, 2)).toInt();
         ui->comboBoxSalleCours->addItem(QString::number(idSalle) + " - " + nomSalle,
                                         idSalle);
         ui->comboBoxSalleCours->setItemData(ui->comboBoxSalleCours->count() - 1,
                                             capacite, Qt::UserRole + 1);
+        ui->comboBoxFiltreSalleCours->addItem(QString::number(idSalle) + " - " + nomSalle,
+                                              idSalle);
     }
+    delete toutesLesSalles;
 }
 
 void MainWindow::actualiserCours()
 {
-    QSqlQueryModel *nouveauModele = Cours().afficher();
+    QSqlQueryModel *nouveauModele = Cours().rechercherTrier(
+        ui->lineEditRechercheIntituleCours->text(),
+        ui->lineEditRechercheDomaineCours->text(),
+        ui->comboBoxFiltreSalleCours->currentData().toInt(),
+        ui->comboBoxTriCours->currentText(),
+        ui->comboBoxOrdreCours->currentText() == "Croissant");
     delete modelCours;
     modelCours = nouveauModele;
     ui->tableViewCours->setModel(modelCours);
+}
+
+void MainWindow::rechercherSalles()
+{
+    QSqlQueryModel *nouveauModele = Salle().rechercherTrier(
+        ui->lineEditRechercheNomSalle->text(),
+        ui->comboBoxFiltreTypeSalle->currentText(),
+        ui->comboBoxFiltreEtatSalle->currentText(),
+        ui->spinBoxCapaciteMinSalle->value(),
+        ui->comboBoxTriSalle->currentText(),
+        ui->comboBoxOrdreSalle->currentText() == "Croissant");
+    delete modelSalles;
+    modelSalles = nouveauModele;
+    ui->tableViewSalles->setModel(modelSalles);
+}
+
+void MainWindow::rechercherCours()
+{
+    actualiserCours();
+}
+
+void MainWindow::reinitialiserRechercheSalle()
+{
+    ui->lineEditRechercheNomSalle->clear();
+    ui->comboBoxFiltreTypeSalle->setCurrentIndex(0);
+    ui->comboBoxFiltreEtatSalle->setCurrentIndex(0);
+    ui->spinBoxCapaciteMinSalle->setValue(0);
+    ui->comboBoxTriSalle->setCurrentIndex(0);
+    ui->comboBoxOrdreSalle->setCurrentIndex(0);
+    rechercherSalles();
+}
+
+void MainWindow::reinitialiserRechercheCours()
+{
+    ui->lineEditRechercheIntituleCours->clear();
+    ui->lineEditRechercheDomaineCours->clear();
+    ui->comboBoxFiltreSalleCours->setCurrentIndex(0);
+    ui->comboBoxTriCours->setCurrentIndex(0);
+    ui->comboBoxOrdreCours->setCurrentIndex(0);
+    rechercherCours();
 }
 
 bool MainWindow::formulaireValide()
@@ -242,6 +306,7 @@ void MainWindow::ajouterSalle()
     if (salle.ajouter()) {
         QMessageBox::information(this, "Ajout", "La salle a ete ajoutee avec succes.");
         actualiserSalles();
+        actualiserListeSalles();
         viderFormulaire();
     } else {
         QMessageBox::critical(this, "Ajout", "Impossible d'ajouter la salle.");
@@ -266,6 +331,7 @@ void MainWindow::modifierSalle()
     if (salle.modifier()) {
         QMessageBox::information(this, "Modification", "La salle a ete modifiee avec succes.");
         actualiserSalles();
+        actualiserListeSalles();
         viderFormulaire();
     } else {
         QMessageBox::critical(this, "Modification", "Impossible de modifier la salle.");
@@ -290,6 +356,7 @@ void MainWindow::supprimerSalle()
     if (salle.supprimer(idSalleSelectionnee)) {
         QMessageBox::information(this, "Suppression", "La salle a ete supprimee avec succes.");
         actualiserSalles();
+        actualiserListeSalles();
         viderFormulaire();
     } else {
         QMessageBox::critical(this, "Suppression", "Impossible de supprimer la salle.");

@@ -31,6 +31,11 @@ public:
 
     bool ajouter();
     QSqlQueryModel *afficher();
+    QSqlQueryModel *rechercherTrier(const QString &intitule,
+                                    const QString &domaine,
+                                    int idSalle,
+                                    const QString &critereTri,
+                                    bool croissant);
     bool modifier();
     bool supprimer(int idCours);
 

@@ -261,25 +261,39 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QTableView" name="tableViewSalles">
-                    <property name="minimumSize">
-                     <size>
-                      <width>650</width>
-                      <height>0</height>
-                     </size>
-                    </property>
-                    <property name="sizePolicy">
-                     <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
-                      <horstretch>1</horstretch>
-                      <verstretch>1</verstretch>
-                     </sizepolicy>
-                    </property>
-                    <property name="selectionBehavior">
-                     <enum>QAbstractItemView::SelectRows</enum>
-                    </property>
-                    <property name="editTriggers">
-                     <set>QAbstractItemView::NoEditTriggers</set>
-                    </property>
+                 <widget class="QWidget" name="widgetTableauSalles" native="true">
+                  <layout class="QVBoxLayout" name="verticalLayoutTableauSalles">
+                   <item>
+                    <layout class="QGridLayout" name="gridLayoutFiltresSalle">
+                     <item row="0" column="0"><widget class="QLabel" name="labelRechercheNomSalle"><property name="text"><string>Nom</string></property></widget></item>
+                     <item row="0" column="1"><widget class="QLineEdit" name="lineEditRechercheNomSalle"/></item>
+                     <item row="0" column="2"><widget class="QLabel" name="labelFiltreTypeSalle"><property name="text"><string>Type</string></property></widget></item>
+                     <item row="0" column="3"><widget class="QComboBox" name="comboBoxFiltreTypeSalle"><item><property name="text"><string>TOUS</string></property></item><item><property name="text"><string>INFORMATIQUE</string></property></item><item><property name="text"><string>CONFERENCE</string></property></item><item><property name="text"><string>FORMATION</string></property></item></widget></item>
+                     <item row="0" column="4"><widget class="QLabel" name="labelFiltreEtatSalle"><property name="text"><string>Etat</string></property></widget></item>
+                     <item row="0" column="5"><widget class="QComboBox" name="comboBoxFiltreEtatSalle"><item><property name="text"><string>TOUS</string></property></item><item><property name="text"><string>ACTIVE</string></property></item><item><property name="text"><string>MAINTENANCE</string></property></item><item><property name="text"><string>HORS_SERVICE</string></property></item></widget></item>
+                     <item row="1" column="0"><widget class="QLabel" name="labelCapaciteMinSalle"><property name="text"><string>Capacite min.</string></property></widget></item>
+                     <item row="1" column="1"><widget class="QSpinBox" name="spinBoxCapaciteMinSalle"><property name="minimum"><number>0</number></property><property name="maximum"><number>2147483647</number></property></widget></item>
+                     <item row="1" column="2"><widget class="QLabel" name="labelTriSalle"><property name="text"><string>Trier par</string></property></widget></item>
+                     <item row="1" column="3"><widget class="QComboBox" name="comboBoxTriSalle"><item><property name="text"><string>ID</string></property></item><item><property name="text"><string>Nom</string></property></item><item><property name="text"><string>Capacite</string></property></item></widget></item>
+                     <item row="1" column="4"><widget class="QComboBox" name="comboBoxOrdreSalle"><item><property name="text"><string>Croissant</string></property></item><item><property name="text"><string>Decroissant</string></property></item></widget></item>
+                     <item row="2" column="0" colspan="6">
+                      <layout class="QHBoxLayout" name="horizontalLayoutActionsRechercheSalle">
+                       <item><spacer name="horizontalSpacerRechercheSalle"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+                       <item><widget class="QPushButton" name="pushButtonRechercherSalle"><property name="minimumSize"><size><width>130</width><height>38</height></size></property><property name="text"><string>Rechercher</string></property></widget></item>
+                       <item><widget class="QPushButton" name="pushButtonReinitialiserRechercheSalle"><property name="minimumSize"><size><width>130</width><height>38</height></size></property><property name="text"><string>Réinitialiser</string></property></widget></item>
+                      </layout>
+                     </item>
+                    </layout>
+                   </item>
+                   <item>
+                    <widget class="QTableView" name="tableViewSalles">
+                     <property name="minimumSize"><size><width>650</width><height>0</height></size></property>
+                     <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>1</horstretch><verstretch>1</verstretch></sizepolicy></property>
+                     <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+                     <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+                    </widget>
+                   </item>
+                  </layout>
                  </widget>
                 </item>
              </layout>
@@ -370,11 +384,37 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QTableView" name="tableViewCours">
-                  <property name="minimumSize"><size><width>650</width><height>0</height></size></property>
-                  <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>1</horstretch><verstretch>1</verstretch></sizepolicy></property>
-                  <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
-                  <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+                 <widget class="QWidget" name="widgetTableauCours" native="true">
+                  <layout class="QVBoxLayout" name="verticalLayoutTableauCours">
+                   <item>
+                    <layout class="QGridLayout" name="gridLayoutFiltresCours">
+                     <item row="0" column="0"><widget class="QLabel" name="labelRechercheIntituleCours"><property name="text"><string>Intitule</string></property></widget></item>
+                     <item row="0" column="1"><widget class="QLineEdit" name="lineEditRechercheIntituleCours"/></item>
+                     <item row="0" column="2"><widget class="QLabel" name="labelRechercheDomaineCours"><property name="text"><string>Domaine</string></property></widget></item>
+                     <item row="0" column="3"><widget class="QLineEdit" name="lineEditRechercheDomaineCours"/></item>
+                     <item row="0" column="4"><widget class="QLabel" name="labelFiltreSalleCours"><property name="text"><string>Salle</string></property></widget></item>
+                     <item row="0" column="5"><widget class="QComboBox" name="comboBoxFiltreSalleCours"/></item>
+                     <item row="1" column="0"><widget class="QLabel" name="labelTriCours"><property name="text"><string>Trier par</string></property></widget></item>
+                     <item row="1" column="1"><widget class="QComboBox" name="comboBoxTriCours"><item><property name="text"><string>ID</string></property></item><item><property name="text"><string>Intitule</string></property></item><item><property name="text"><string>Date de debut</string></property></item><item><property name="text"><string>Participants</string></property></item></widget></item>
+                     <item row="1" column="2"><widget class="QComboBox" name="comboBoxOrdreCours"><item><property name="text"><string>Croissant</string></property></item><item><property name="text"><string>Decroissant</string></property></item></widget></item>
+                     <item row="2" column="0" colspan="6">
+                      <layout class="QHBoxLayout" name="horizontalLayoutActionsRechercheCours">
+                       <item><spacer name="horizontalSpacerRechercheCours"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+                       <item><widget class="QPushButton" name="pushButtonRechercherCours"><property name="minimumSize"><size><width>130</width><height>38</height></size></property><property name="text"><string>Rechercher</string></property></widget></item>
+                       <item><widget class="QPushButton" name="pushButtonReinitialiserRechercheCours"><property name="minimumSize"><size><width>130</width><height>38</height></size></property><property name="text"><string>Réinitialiser</string></property></widget></item>
+                      </layout>
+                     </item>
+                    </layout>
+                   </item>
+                   <item>
+                    <widget class="QTableView" name="tableViewCours">
+                     <property name="minimumSize"><size><width>650</width><height>0</height></size></property>
+                     <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>1</horstretch><verstretch>1</verstretch></sizepolicy></property>
+                     <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+                     <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+                    </widget>
+                   </item>
+                  </layout>
                  </widget>
                 </item>
                </layout>

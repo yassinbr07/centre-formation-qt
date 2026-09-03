@@ -2,6 +2,7 @@
 
 #include <QSqlDatabase>
 #include <QSqlQuery>
+#include <QStringList>
 
 #include <utility>
 
@@ -104,6 +105,59 @@ QSqlQueryModel *Salle::afficher()
     QSqlQuery query(QSqlDatabase::database());
     query.prepare("SELECT ID_SALLE, NOM_SALLE, CAPACITE, TYPE_SALLE, LOCALISATION, ETAT "
                   "FROM SALLE ORDER BY ID_SALLE");
+    query.exec();
+
+    QSqlQueryModel *model = new QSqlQueryModel();
+    model->setQuery(std::move(query));
+    return model;
+}
+
+QSqlQueryModel *Salle::rechercherTrier(const QString &nom, const QString &type,
+                                       const QString &etat, int capaciteMin,
+                                       const QString &critereTri, bool croissant)
+{
+    QSqlQuery query(QSqlDatabase::database());
+    QString sql = "SELECT ID_SALLE, NOM_SALLE, CAPACITE, TYPE_SALLE, LOCALISATION, ETAT "
+                  "FROM SALLE";
+
+    QStringList conditions;
+    if (!nom.trimmed().isEmpty()) {
+        conditions.append("UPPER(NOM_SALLE) LIKE UPPER(:nom)");
+    }
+    if (type != "TOUS") {
+        conditions.append("TYPE_SALLE = :typeSalle");
+    }
+    if (etat != "TOUS") {
+        conditions.append("ETAT = :etat");
+    }
+    if (capaciteMin > 0) {
+        conditions.append("CAPACITE >= :capaciteMin");
+    }
+    if (!conditions.isEmpty()) {
+        sql += " WHERE " + conditions.join(" AND ");
+    }
+
+    QString colonneTri = "ID_SALLE";
+    if (critereTri == "Nom") {
+        colonneTri = "NOM_SALLE";
+    } else if (critereTri == "Capacite") {
+        colonneTri = "CAPACITE";
+    }
+    sql += " ORDER BY " + colonneTri + (croissant ? " ASC" : " DESC");
+
+    query.prepare(sql);
+    if (!nom.trimmed().isEmpty()) {
+        query.bindValue(":nom", "%" + nom.trimmed() + "%");
+    }
+    if (type != "TOUS") {
+        query.bindValue(":typeSalle", type);
+    }
+    if (etat != "TOUS") {
+        query.bindValue(":etat", etat);
+    }
+    if (capaciteMin > 0) {
+        query.bindValue(":capaciteMin", capaciteMin);
+    }
     query.exec();
 
     QSqlQueryModel *model = new QSqlQueryModel();

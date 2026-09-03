@@ -2,6 +2,7 @@
 
 #include <QSqlDatabase>
 #include <QSqlQuery>
+#include <QStringList>
 
 #include <utility>
 
@@ -118,6 +119,54 @@ QSqlQueryModel *Cours::afficher()
     QSqlQuery query(QSqlDatabase::database());
     query.prepare("SELECT ID_COURS, INTITULE, DOMAINE, DATE_DEBUT, DATE_FIN, "
                   "NB_PARTICIPANTS, ID_SALLE FROM COURS ORDER BY ID_COURS");
+    query.exec();
+
+    QSqlQueryModel *model = new QSqlQueryModel();
+    model->setQuery(std::move(query));
+    return model;
+}
+
+QSqlQueryModel *Cours::rechercherTrier(const QString &intitule, const QString &domaine,
+                                       int idSalle, const QString &critereTri,
+                                       bool croissant)
+{
+    QSqlQuery query(QSqlDatabase::database());
+    QString sql = "SELECT ID_COURS, INTITULE, DOMAINE, DATE_DEBUT, DATE_FIN, "
+                  "NB_PARTICIPANTS, ID_SALLE FROM COURS";
+    QStringList conditions;
+    if (!intitule.trimmed().isEmpty()) {
+        conditions.append("UPPER(INTITULE) LIKE UPPER(:intitule)");
+    }
+    if (!domaine.trimmed().isEmpty()) {
+        conditions.append("UPPER(DOMAINE) LIKE UPPER(:domaine)");
+    }
+    if (idSalle >= 0) {
+        conditions.append("ID_SALLE = :idSalle");
+    }
+    if (!conditions.isEmpty()) {
+        sql += " WHERE " + conditions.join(" AND ");
+    }
+
+    QString colonneTri = "ID_COURS";
+    if (critereTri == "Intitule") {
+        colonneTri = "INTITULE";
+    } else if (critereTri == "Date de debut") {
+        colonneTri = "DATE_DEBUT";
+    } else if (critereTri == "Participants") {
+        colonneTri = "NB_PARTICIPANTS";
+    }
+    sql += " ORDER BY " + colonneTri + (croissant ? " ASC" : " DESC");
+
+    query.prepare(sql);
+    if (!intitule.trimmed().isEmpty()) {
+        query.bindValue(":intitule", "%" + intitule.trimmed() + "%");
+    }
+    if (!domaine.trimmed().isEmpty()) {
+        query.bindValue(":domaine", "%" + domaine.trimmed() + "%");
+    }
+    if (idSalle >= 0) {
+        query.bindValue(":idSalle", idSalle);
+    }
     query.exec();
 
     QSqlQueryModel *model = new QSqlQueryModel();

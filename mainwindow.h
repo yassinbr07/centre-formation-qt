@@ -25,6 +25,10 @@ private:
     void actualiserSalles();
         void actualiserCours();
         void actualiserListeSalles();
+    void rechercherSalles();
+    void rechercherCours();
+    void reinitialiserRechercheSalle();
+    void reinitialiserRechercheCours();
     bool formulaireValide();
         bool formulaireCoursValide();
     void viderFormulaire();

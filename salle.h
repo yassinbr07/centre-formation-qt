@@ -28,6 +28,12 @@ public:
 
     bool ajouter();
     QSqlQueryModel *afficher();
+    QSqlQueryModel *rechercherTrier(const QString &nom,
+                                    const QString &type,
+                                    const QString &etat,
+                                    int capaciteMin,
+                                    const QString &critereTri,
+                                    bool croissant);
     bool modifier();
     bool supprimer(int idSalle);
 
