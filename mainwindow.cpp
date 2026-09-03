@@ -3,17 +3,24 @@
 #include "salle.h"
 #include "cours.h"
 
+#include <QFileInfo>
 #include <QFrame>
 #include <QFont>
 #include <QItemSelectionModel>
 #include <QHeaderView>
 #include <QMessageBox>
 #include <QModelIndex>
+#include <QPageLayout>
+#include <QPageSize>
 #include <QPalette>
 #include <QPainter>
 #include <QPointer>
+#include <QFileDialog>
+#include <QPrinter>
 #include <QSqlQueryModel>
 #include <QTabWidget>
+#include <QTextDocument>
+#include <QTextStream>
 #include <QVBoxLayout>
 
 #include <QtCharts/QBarCategoryAxis>
@@ -130,6 +137,8 @@ MainWindow::MainWindow(QWidget *parent)
         "#pushButtonRechercherSalle:hover, #pushButtonRechercherCours:hover { background: #0D5FCC; }"
         "#pushButtonReinitialiserRechercheSalle, #pushButtonReinitialiserRechercheCours { min-width: 130px; min-height: 38px; color: white; background: #64748B; border-radius: 6px; }"
         "#pushButtonReinitialiserRechercheSalle:hover, #pushButtonReinitialiserRechercheCours:hover { background: #475569; }"
+        "#pushButtonPdfSalles, #pushButtonPdfCours { min-height: 38px; color: white; background: #7C3AED; border: none; border-radius: 6px; }"
+        "#pushButtonPdfSalles:hover, #pushButtonPdfCours:hover { background: #6D28D9; }"
         "#widgetFormulaireCours, #tableViewCours { background: white; border: 1px solid #D5DEE8; border-radius: 10px; }"
         "#widgetFormulaireCours QLabel { color: #334155; background: transparent; font-size: 13px; }"
         "#pushButtonAjouterCours { background: #22A06B; }"
@@ -201,6 +210,8 @@ MainWindow::MainWindow(QWidget *parent)
             this, &MainWindow::rechercherSalles);
         connect(ui->pushButtonReinitialiserRechercheSalle, &QPushButton::clicked,
             this, &MainWindow::reinitialiserRechercheSalle);
+        connect(ui->pushButtonPdfSalles, &QPushButton::clicked,
+            this, &MainWindow::exporterSallesPdf);
         connect(ui->pushButtonAjouterCours, &QPushButton::clicked,
             this, &MainWindow::ajouterCours);
         connect(ui->pushButtonModifierCours, &QPushButton::clicked,
@@ -217,6 +228,8 @@ MainWindow::MainWindow(QWidget *parent)
                 this, &MainWindow::rechercherCours);
             connect(ui->pushButtonReinitialiserRechercheCours, &QPushButton::clicked,
                 this, &MainWindow::reinitialiserRechercheCours);
+            connect(ui->pushButtonPdfCours, &QPushButton::clicked,
+                this, &MainWindow::exporterCoursPdf);
 
     actualiserSalles();
         actualiserListeSalles();
@@ -448,6 +461,104 @@ void MainWindow::rechercherSalles()
 void MainWindow::rechercherCours()
 {
     actualiserCours();
+}
+
+bool MainWindow::exporterModelePdf(QSqlQueryModel *model, const QString &nomFichier,
+                                   const QString &sousTitre, const QStringList &entetes,
+                                   bool datesCours)
+{
+    if (model == nullptr || model->rowCount() == 0) {
+        QMessageBox::warning(this, "Export PDF", "Aucune donnee a exporter.");
+        return false;
+    }
+
+    const QString horodatage = QDateTime::currentDateTime().toString("yyyyMMdd_HHmm");
+    QString chemin = QFileDialog::getSaveFileName(
+        this, "Enregistrer le PDF", nomFichier + "_" + horodatage + ".pdf",
+        "Fichiers PDF (*.pdf)");
+    if (chemin.isEmpty()) {
+        return false;
+    }
+    if (!chemin.endsWith(".pdf", Qt::CaseInsensitive)) {
+        chemin += ".pdf";
+    }
+
+    QPrinter printer(QPrinter::HighResolution);
+    printer.setOutputFormat(QPrinter::PdfFormat);
+    printer.setOutputFileName(chemin);
+    printer.setPageSize(QPageSize(QPageSize::A4));
+    printer.setPageOrientation(QPageLayout::Landscape);
+    printer.setPageMargins(QMarginsF(12, 12, 12, 12), QPageLayout::Millimeter);
+
+    QString html;
+    QTextStream contenu(&html);
+    contenu << "<html><head><meta charset='utf-8'><style>"
+               "body{font-family:Arial;color:#1F2937;width:100%;}"
+               "h1{color:#173B57;font-size:20pt;margin:0 0 4px;}"
+               "h2{color:#64748B;font-size:14pt;margin:0 0 14px;}"
+               ".meta{color:#475569;font-size:11px;margin-bottom:12px;}"
+               "table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt;}"
+               "th{background-color:#173B57;color:white;padding:7px;border:1px solid #CBD5E1;text-align:left;}"
+               "td{color:#1F2937;padding:6px;border:1px solid #CBD5E1;}"
+               "tr:nth-child(even){background:#F1F5F9;}"
+               ".footer{color:#64748B;font-size:10px;margin-top:16px;}"
+               "</style></head><body>";
+    contenu << "<h1>Centre de Formation</h1>"
+            << "<h2>" << sousTitre.toHtmlEscaped() << "</h2>"
+            << "<div class='meta'>Genere le "
+            << QDateTime::currentDateTime().toString("dd/MM/yyyy HH:mm").toHtmlEscaped()
+            << "<br>Nombre total de lignes affichees : " << model->rowCount() << "</div>"
+            << "<table><thead><tr>";
+    for (const QString &entete : entetes) {
+        contenu << "<th>" << entete.toHtmlEscaped() << "</th>";
+    }
+    contenu << "</tr></thead><tbody>";
+
+    for (int row = 0; row < model->rowCount(); ++row) {
+        contenu << "<tr>";
+        for (int column = 0; column < model->columnCount(); ++column) {
+            QString valeur;
+            if (datesCours && (column == 3 || column == 4)) {
+                valeur = model->data(model->index(row, column)).toDateTime()
+                             .toString("dd/MM/yyyy HH:mm");
+            } else {
+                valeur = model->data(model->index(row, column)).toString();
+            }
+            contenu << "<td>" << valeur.toHtmlEscaped() << "</td>";
+        }
+        contenu << "</tr>";
+    }
+
+    contenu << "</tbody></table><div class='footer'>"
+            << "Application de gestion du centre de formation</div></body></html>";
+
+    QTextDocument document;
+    document.setHtml(html);
+    const QRectF pageRectPoints = printer.pageLayout().paintRect(QPageLayout::Point);
+    document.setPageSize(pageRectPoints.size());
+    document.print(&printer);
+    if (!QFileInfo::exists(chemin) || QFileInfo(chemin).size() == 0) {
+        QMessageBox::critical(this, "Export PDF", "La generation du fichier PDF a echoue.");
+        return false;
+    }
+
+    QMessageBox::information(this, "Export PDF", "PDF genere avec succes : " + chemin);
+    return true;
+}
+
+void MainWindow::exporterSallesPdf()
+{
+    exporterModelePdf(modelSalles, "rapport_salles",
+                      "Rapport des salles",
+                      {"ID", "Nom", "Capacite", "Type", "Localisation", "Etat"}, false);
+}
+
+void MainWindow::exporterCoursPdf()
+{
+    exporterModelePdf(modelCours, "planning_cours",
+                      "Planning des cours",
+                      {"ID", "Intitule", "Domaine", "Date de debut", "Date de fin",
+                       "Participants", "ID Salle"}, true);
 }
 
 void MainWindow::reinitialiserRechercheSalle()

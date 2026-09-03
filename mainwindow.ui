@@ -281,6 +281,7 @@
                        <item><spacer name="horizontalSpacerRechercheSalle"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
                        <item><widget class="QPushButton" name="pushButtonRechercherSalle"><property name="minimumSize"><size><width>130</width><height>38</height></size></property><property name="text"><string>Rechercher</string></property></widget></item>
                        <item><widget class="QPushButton" name="pushButtonReinitialiserRechercheSalle"><property name="minimumSize"><size><width>130</width><height>38</height></size></property><property name="text"><string>Réinitialiser</string></property></widget></item>
+                       <item><widget class="QPushButton" name="pushButtonPdfSalles"><property name="minimumSize"><size><width>130</width><height>38</height></size></property><property name="text"><string>Exporter PDF</string></property></widget></item>
                       </layout>
                      </item>
                     </layout>
@@ -402,6 +403,7 @@
                        <item><spacer name="horizontalSpacerRechercheCours"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
                        <item><widget class="QPushButton" name="pushButtonRechercherCours"><property name="minimumSize"><size><width>130</width><height>38</height></size></property><property name="text"><string>Rechercher</string></property></widget></item>
                        <item><widget class="QPushButton" name="pushButtonReinitialiserRechercheCours"><property name="minimumSize"><size><width>130</width><height>38</height></size></property><property name="text"><string>Réinitialiser</string></property></widget></item>
+                       <item><widget class="QPushButton" name="pushButtonPdfCours"><property name="minimumSize"><size><width>130</width><height>38</height></size></property><property name="text"><string>Exporter PDF</string></property></widget></item>
                       </layout>
                      </item>
                     </layout>

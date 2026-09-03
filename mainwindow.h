@@ -3,6 +3,8 @@
 
 #include <QMainWindow>
 
+#include <QStringList>
+
 class QItemSelection;
 class QModelIndex;
 class QSqlQueryModel;
@@ -33,6 +35,9 @@ private:
         void afficherStatistiquesCours(int index);
     void rechercherSalles();
     void rechercherCours();
+    bool exporterModelePdf(QSqlQueryModel *model, const QString &nomFichier,
+                           const QString &sousTitre, const QStringList &entetes,
+                           bool datesCours);
     void reinitialiserRechercheSalle();
     void reinitialiserRechercheCours();
     bool formulaireValide();
@@ -49,6 +54,8 @@ private slots:
         void modifierCours();
         void supprimerCours();
         void chargerCoursSelectionne(const QModelIndex &index);
+        void exporterSallesPdf();
+        void exporterCoursPdf();
 
 private:
     Ui::MainWindow *ui = nullptr;
