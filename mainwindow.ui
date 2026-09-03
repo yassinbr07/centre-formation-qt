@@ -290,6 +290,96 @@
              <attribute name="title">
                 <string>Gestion des cours</string>
              </attribute>
+             <layout class="QVBoxLayout" name="verticalLayoutTabCours">
+              <item>
+               <layout class="QVBoxLayout" name="verticalLayoutIntroductionCours">
+                <item>
+                 <widget class="QLabel" name="labelTitreGestionCours">
+                  <property name="text">
+                   <string>Gestion des cours</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="labelDescriptionGestionCours">
+                  <property name="text">
+                   <string>Ajouter, modifier et consulter les cours</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayoutCours">
+                <item>
+                 <widget class="QWidget" name="widgetFormulaireCours" native="true">
+                  <layout class="QVBoxLayout" name="verticalLayoutFormulaireCours">
+                   <item>
+                    <layout class="QFormLayout" name="formLayoutCours">
+                     <item row="0" column="0">
+                      <widget class="QLabel" name="labelIntituleCours"><property name="text"><string>Intitule</string></property></widget>
+                     </item>
+                     <item row="0" column="1"><widget class="QLineEdit" name="lineEditIntituleCours"/></item>
+                     <item row="1" column="0">
+                      <widget class="QLabel" name="labelDomaineCours"><property name="text"><string>Domaine</string></property></widget>
+                     </item>
+                     <item row="1" column="1"><widget class="QLineEdit" name="lineEditDomaineCours"/></item>
+                     <item row="2" column="0">
+                      <widget class="QLabel" name="labelDateDebutCours"><property name="text"><string>Date de debut</string></property></widget>
+                     </item>
+                     <item row="2" column="1">
+                      <widget class="QDateTimeEdit" name="dateTimeEditDebutCours">
+                       <property name="calendarPopup"><bool>true</bool></property>
+                       <property name="displayFormat"><string>dd/MM/yyyy HH:mm</string></property>
+                      </widget>
+                     </item>
+                     <item row="3" column="0">
+                      <widget class="QLabel" name="labelDateFinCours"><property name="text"><string>Date de fin</string></property></widget>
+                     </item>
+                     <item row="3" column="1">
+                      <widget class="QDateTimeEdit" name="dateTimeEditFinCours">
+                       <property name="calendarPopup"><bool>true</bool></property>
+                       <property name="displayFormat"><string>dd/MM/yyyy HH:mm</string></property>
+                      </widget>
+                     </item>
+                     <item row="4" column="0">
+                      <widget class="QLabel" name="labelParticipantsCours"><property name="text"><string>Participants</string></property></widget>
+                     </item>
+                     <item row="4" column="1">
+                      <widget class="QSpinBox" name="spinBoxParticipantsCours">
+                       <property name="minimum"><number>1</number></property>
+                       <property name="maximum"><number>2147483647</number></property>
+                      </widget>
+                     </item>
+                     <item row="5" column="0">
+                      <widget class="QLabel" name="labelSalleCours"><property name="text"><string>Salle</string></property></widget>
+                     </item>
+                     <item row="5" column="1"><widget class="QComboBox" name="comboBoxSalleCours"/></item>
+                    </layout>
+                   </item>
+                   <item>
+                    <layout class="QVBoxLayout" name="verticalLayoutBoutonsCours">
+                     <item><widget class="QPushButton" name="pushButtonAjouterCours"><property name="text"><string>Ajouter</string></property></widget></item>
+                     <item><widget class="QPushButton" name="pushButtonModifierCours"><property name="text"><string>Modifier</string></property></widget></item>
+                     <item><widget class="QPushButton" name="pushButtonSupprimerCours"><property name="text"><string>Supprimer</string></property></widget></item>
+                     <item><widget class="QPushButton" name="pushButtonViderCours"><property name="text"><string>Vider</string></property></widget></item>
+                    </layout>
+                   </item>
+                   <item><spacer name="verticalSpacerCours"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property></spacer></item>
+                  </layout>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QTableView" name="tableViewCours">
+                  <property name="minimumSize"><size><width>650</width><height>0</height></size></property>
+                  <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>1</horstretch><verstretch>1</verstretch></sizepolicy></property>
+                  <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+                  <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+             </layout>
             </widget>
          </widget>
         </item>

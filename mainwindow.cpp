@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "salle.h"
+#include "cours.h"
 
 #include <QItemSelectionModel>
 #include <QHeaderView>
@@ -13,7 +14,9 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
     , modelSalles(nullptr)
+    , modelCours(nullptr)
     , idSalleSelectionnee(-1)
+    , idCoursSelectionne(-1)
 {
     ui->setupUi(this);
 
@@ -27,6 +30,26 @@ MainWindow::MainWindow(QWidget *parent)
     ui->horizontalLayoutSalles->setSpacing(18);
     ui->horizontalLayoutSalles->setStretch(0, 0);
     ui->horizontalLayoutSalles->setStretch(1, 1);
+
+    ui->widgetFormulaireCours->setMinimumWidth(360);
+    ui->widgetFormulaireCours->setMaximumWidth(430);
+    ui->widgetFormulaireCours->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
+    ui->tableViewCours->setMinimumWidth(650);
+    ui->tableViewCours->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    ui->horizontalLayoutCours->setContentsMargins(0, 0, 0, 0);
+    ui->horizontalLayoutCours->setSpacing(18);
+    ui->horizontalLayoutCours->setStretch(0, 0);
+    ui->horizontalLayoutCours->setStretch(1, 1);
+    ui->tableViewCours->setSelectionBehavior(QAbstractItemView::SelectRows);
+    ui->tableViewCours->setSelectionMode(QAbstractItemView::SingleSelection);
+    ui->tableViewCours->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    ui->tableViewCours->setAlternatingRowColors(true);
+    ui->tableViewCours->verticalHeader()->setVisible(false);
+    ui->tableViewCours->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->tableViewCours->horizontalHeader()->setHighlightSections(false);
+
+    ui->dateTimeEditDebutCours->setDateTime(QDateTime::currentDateTime());
+    ui->dateTimeEditFinCours->setDateTime(ui->dateTimeEditDebutCours->dateTime().addSecs(3600));
 
     setStyleSheet(
         "QMainWindow, #centralwidget { background-color: #F4F7FB; }"
@@ -57,6 +80,16 @@ MainWindow::MainWindow(QWidget *parent)
         "#pushButtonSupprimerSalle:hover { background: #B93636; }"
         "#pushButtonViderSalle { background: #64748B; }"
         "#pushButtonViderSalle:hover { background: #475569; }"
+        "#widgetFormulaireCours, #tableViewCours { background: white; border: 1px solid #D5DEE8; border-radius: 10px; }"
+        "#widgetFormulaireCours QLabel { color: #334155; background: transparent; font-size: 13px; }"
+        "#pushButtonAjouterCours { background: #22A06B; }"
+        "#pushButtonAjouterCours:hover { background: #198754; }"
+        "#pushButtonModifierCours { background: #1677FF; }"
+        "#pushButtonModifierCours:hover { background: #0D5FCC; }"
+        "#pushButtonSupprimerCours { background: #D64545; }"
+        "#pushButtonSupprimerCours:hover { background: #B93636; }"
+        "#pushButtonViderCours { background: #64748B; }"
+        "#pushButtonViderCours:hover { background: #475569; }"
         "QTableView { border: none; border-radius: 10px; gridline-color: #E7EDF3; "
         "selection-background-color: #DCEBFF; selection-color: #173B57; }"
         "QTableView::item { padding: 8px; }"
@@ -72,6 +105,11 @@ MainWindow::MainWindow(QWidget *parent)
         "QTableView#tableViewSalles::item:alternate:!selected { color: #1F2937; "
         "background-color: #F1F5F9; }"
         "QTableView#tableViewSalles::item:selected { color: #FFFFFF; background-color: #075985; }"
+        "QTableView#tableViewCours { color: #1F2937; background-color: #FFFFFF; alternate-background-color: #F1F5F9; selection-background-color: #075985; selection-color: #FFFFFF; }"
+        "QTableView#tableViewCours::item { color: #1F2937; background-color: transparent; }"
+        "QTableView#tableViewCours::item:!selected { color: #1F2937; background-color: #FFFFFF; }"
+        "QTableView#tableViewCours::item:alternate:!selected { color: #1F2937; background-color: #F1F5F9; }"
+        "QTableView#tableViewCours::item:selected { color: #FFFFFF; background-color: #075985; }"
         );
 
     QPalette tablePalette = ui->tableViewSalles->palette();
@@ -89,6 +127,14 @@ MainWindow::MainWindow(QWidget *parent)
     ui->tableViewSalles->verticalHeader()->setVisible(false);
     ui->tableViewSalles->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     ui->tableViewSalles->horizontalHeader()->setHighlightSections(false);
+
+    QPalette coursPalette = ui->tableViewCours->palette();
+    coursPalette.setColor(QPalette::Text, QColor("#1F2937"));
+    coursPalette.setColor(QPalette::Base, QColor("#FFFFFF"));
+    coursPalette.setColor(QPalette::AlternateBase, QColor("#F1F5F9"));
+    coursPalette.setColor(QPalette::HighlightedText, QColor("#FFFFFF"));
+    coursPalette.setColor(QPalette::Highlight, QColor("#075985"));
+    ui->tableViewCours->setPalette(coursPalette);
     connect(ui->pushButtonAjouterSalle, &QPushButton::clicked,
             this, &MainWindow::ajouterSalle);
     connect(ui->pushButtonModifierSalle, &QPushButton::clicked,
@@ -99,13 +145,26 @@ MainWindow::MainWindow(QWidget *parent)
             this, &MainWindow::viderFormulaire);
     connect(ui->tableViewSalles, &QTableView::clicked,
             this, &MainWindow::chargerSalleSelectionnee);
+        connect(ui->pushButtonAjouterCours, &QPushButton::clicked,
+            this, &MainWindow::ajouterCours);
+        connect(ui->pushButtonModifierCours, &QPushButton::clicked,
+            this, &MainWindow::modifierCours);
+        connect(ui->pushButtonSupprimerCours, &QPushButton::clicked,
+            this, &MainWindow::supprimerCours);
+        connect(ui->pushButtonViderCours, &QPushButton::clicked,
+            this, &MainWindow::viderFormulaireCours);
+        connect(ui->tableViewCours, &QTableView::clicked,
+            this, &MainWindow::chargerCoursSelectionne);
 
     actualiserSalles();
+        actualiserListeSalles();
+        actualiserCours();
 }
 
 MainWindow::~MainWindow()
 {
     delete modelSalles;
+    delete modelCours;
     delete ui;
 }
 
@@ -116,6 +175,38 @@ void MainWindow::actualiserSalles()
     modelSalles = nouveauModele;
     ui->tableViewSalles->setModel(modelSalles);
     ui->tableViewSalles->resizeColumnsToContents();
+}
+
+void MainWindow::actualiserListeSalles()
+{
+    ui->comboBoxSalleCours->clear();
+
+    if (modelSalles == nullptr) {
+        return;
+    }
+
+    for (int row = 0; row < modelSalles->rowCount(); ++row) {
+        const QString etat = modelSalles->data(modelSalles->index(row, 5)).toString();
+        if (etat != "ACTIVE") {
+            continue;
+        }
+
+        const int idSalle = modelSalles->data(modelSalles->index(row, 0)).toInt();
+        const QString nomSalle = modelSalles->data(modelSalles->index(row, 1)).toString();
+        const int capacite = modelSalles->data(modelSalles->index(row, 2)).toInt();
+        ui->comboBoxSalleCours->addItem(QString::number(idSalle) + " - " + nomSalle,
+                                        idSalle);
+        ui->comboBoxSalleCours->setItemData(ui->comboBoxSalleCours->count() - 1,
+                                            capacite, Qt::UserRole + 1);
+    }
+}
+
+void MainWindow::actualiserCours()
+{
+    QSqlQueryModel *nouveauModele = Cours().afficher();
+    delete modelCours;
+    modelCours = nouveauModele;
+    ui->tableViewCours->setModel(modelCours);
 }
 
 bool MainWindow::formulaireValide()
@@ -228,4 +319,133 @@ void MainWindow::viderFormulaire()
     ui->comboBoxEtat->setCurrentIndex(0);
     idSalleSelectionnee = -1;
     ui->tableViewSalles->clearSelection();
+}
+
+bool MainWindow::formulaireCoursValide()
+{
+    if (ui->lineEditIntituleCours->text().trimmed().isEmpty()) {
+        QMessageBox::warning(this, "Validation", "L'intitule du cours est obligatoire.");
+        return false;
+    }
+
+    if (ui->lineEditDomaineCours->text().trimmed().isEmpty()) {
+        QMessageBox::warning(this, "Validation", "Le domaine du cours est obligatoire.");
+        return false;
+    }
+
+    if (ui->spinBoxParticipantsCours->value() <= 0) {
+        QMessageBox::warning(this, "Validation", "Le nombre de participants doit etre positif.");
+        return false;
+    }
+
+    if (ui->dateTimeEditFinCours->dateTime() <= ui->dateTimeEditDebutCours->dateTime()) {
+        QMessageBox::warning(this, "Validation", "La date de fin doit etre posterieure a la date de debut.");
+        return false;
+    }
+
+    if (ui->comboBoxSalleCours->currentIndex() < 0) {
+        QMessageBox::warning(this, "Validation", "Aucune salle active n'est disponible.");
+        return false;
+    }
+
+    const int capacite = ui->comboBoxSalleCours->currentData(Qt::UserRole + 1).toInt();
+    if (ui->spinBoxParticipantsCours->value() > capacite) {
+        QMessageBox::warning(this, "Validation", "Le nombre de participants depasse la capacite de la salle.");
+        return false;
+    }
+
+    return true;
+}
+
+void MainWindow::ajouterCours()
+{
+    if (!formulaireCoursValide()) {
+        return;
+    }
+
+    Cours cours(0, ui->lineEditIntituleCours->text().trimmed(),
+                ui->lineEditDomaineCours->text().trimmed(),
+                ui->dateTimeEditDebutCours->dateTime(), ui->dateTimeEditFinCours->dateTime(),
+                ui->spinBoxParticipantsCours->value(),
+                ui->comboBoxSalleCours->currentData().toInt());
+    if (cours.ajouter()) {
+        QMessageBox::information(this, "Ajout", "Le cours a ete ajoute avec succes.");
+        actualiserCours();
+        viderFormulaireCours();
+    } else {
+        QMessageBox::critical(this, "Ajout", "Impossible d'ajouter le cours.");
+    }
+}
+
+void MainWindow::modifierCours()
+{
+    if (!formulaireCoursValide()) {
+        return;
+    }
+    if (idCoursSelectionne == -1) {
+        QMessageBox::warning(this, "Modification", "Selectionnez un cours a modifier.");
+        return;
+    }
+
+    Cours cours(idCoursSelectionne, ui->lineEditIntituleCours->text().trimmed(),
+                ui->lineEditDomaineCours->text().trimmed(),
+                ui->dateTimeEditDebutCours->dateTime(), ui->dateTimeEditFinCours->dateTime(),
+                ui->spinBoxParticipantsCours->value(),
+                ui->comboBoxSalleCours->currentData().toInt());
+    if (cours.modifier()) {
+        QMessageBox::information(this, "Modification", "Le cours a ete modifie avec succes.");
+        actualiserCours();
+        viderFormulaireCours();
+    } else {
+        QMessageBox::critical(this, "Modification", "Impossible de modifier le cours.");
+    }
+}
+
+void MainWindow::supprimerCours()
+{
+    if (idCoursSelectionne == -1) {
+        QMessageBox::warning(this, "Suppression", "Selectionnez un cours a supprimer.");
+        return;
+    }
+    if (QMessageBox::question(this, "Confirmation", "Voulez-vous vraiment supprimer ce cours ?")
+        != QMessageBox::Yes) {
+        return;
+    }
+
+    Cours cours;
+    if (cours.supprimer(idCoursSelectionne)) {
+        QMessageBox::information(this, "Suppression", "Le cours a ete supprime avec succes.");
+        actualiserCours();
+        viderFormulaireCours();
+    } else {
+        QMessageBox::critical(this, "Suppression", "Impossible de supprimer le cours.");
+    }
+}
+
+void MainWindow::chargerCoursSelectionne(const QModelIndex &index)
+{
+    if (!index.isValid() || modelCours == nullptr) {
+        return;
+    }
+
+    idCoursSelectionne = modelCours->data(modelCours->index(index.row(), 0)).toInt();
+    ui->lineEditIntituleCours->setText(modelCours->data(modelCours->index(index.row(), 1)).toString());
+    ui->lineEditDomaineCours->setText(modelCours->data(modelCours->index(index.row(), 2)).toString());
+    ui->dateTimeEditDebutCours->setDateTime(modelCours->data(modelCours->index(index.row(), 3)).toDateTime());
+    ui->dateTimeEditFinCours->setDateTime(modelCours->data(modelCours->index(index.row(), 4)).toDateTime());
+    ui->spinBoxParticipantsCours->setValue(modelCours->data(modelCours->index(index.row(), 5)).toInt());
+    ui->comboBoxSalleCours->setCurrentIndex(
+        ui->comboBoxSalleCours->findData(modelCours->data(modelCours->index(index.row(), 6)).toInt()));
+}
+
+void MainWindow::viderFormulaireCours()
+{
+    ui->lineEditIntituleCours->clear();
+    ui->lineEditDomaineCours->clear();
+    ui->dateTimeEditDebutCours->setDateTime(QDateTime::currentDateTime());
+    ui->dateTimeEditFinCours->setDateTime(ui->dateTimeEditDebutCours->dateTime().addSecs(3600));
+    ui->spinBoxParticipantsCours->setValue(1);
+    ui->comboBoxSalleCours->setCurrentIndex(ui->comboBoxSalleCours->count() > 0 ? 0 : -1);
+    idCoursSelectionne = -1;
+    ui->tableViewCours->clearSelection();
 }
