@@ -141,7 +141,10 @@ QSqlQueryModel *Cours::afficher()
 {
     QSqlQuery query(QSqlDatabase::database());
     query.prepare("SELECT ID_COURS, INTITULE, DOMAINE, DATE_DEBUT, DATE_FIN, "
-                  "NB_PARTICIPANTS, ID_SALLE FROM COURS ORDER BY ID_COURS");
+                  "NB_PARTICIPANTS, ID_SALLE, CASE "
+                  "WHEN SYSDATE < DATE_DEBUT THEN 'A_VENIR' "
+                  "WHEN SYSDATE >= DATE_DEBUT AND SYSDATE < DATE_FIN THEN 'EN_COURS' "
+                  "ELSE 'TERMINE' END AS STATUT FROM COURS ORDER BY ID_COURS");
     query.exec();
 
     QSqlQueryModel *model = new QSqlQueryModel();
@@ -167,7 +170,10 @@ QSqlQueryModel *Cours::rechercherTrier(const QString &intitule, const QString &d
 {
     QSqlQuery query(QSqlDatabase::database());
     QString sql = "SELECT ID_COURS, INTITULE, DOMAINE, DATE_DEBUT, DATE_FIN, "
-                  "NB_PARTICIPANTS, ID_SALLE FROM COURS";
+                  "NB_PARTICIPANTS, ID_SALLE, CASE "
+                  "WHEN SYSDATE < DATE_DEBUT THEN 'A_VENIR' "
+                  "WHEN SYSDATE >= DATE_DEBUT AND SYSDATE < DATE_FIN THEN 'EN_COURS' "
+                  "ELSE 'TERMINE' END AS STATUT FROM COURS";
     QStringList conditions;
     if (!intitule.trimmed().isEmpty()) {
         conditions.append("UPPER(INTITULE) LIKE UPPER(:intitule)");

@@ -130,6 +130,29 @@ QSqlQueryModel *Salle::sallesDisponibles(const QDateTime &debut, const QDateTime
     return model;
 }
 
+QSqlQueryModel *Salle::recommanderSalle(int participants, const QDateTime &debut,
+                                        const QDateTime &fin, const QString &type)
+{
+    QSqlQuery query(QSqlDatabase::database());
+    query.prepare("SELECT * FROM (SELECT s.ID_SALLE, s.NOM_SALLE, s.CAPACITE, "
+                  "s.TYPE_SALLE, s.LOCALISATION, s.ETAT FROM SALLE s "
+                  "WHERE s.ETAT = 'ACTIVE' AND s.CAPACITE >= :participants "
+                  "AND (:type = 'TOUS' OR s.TYPE_SALLE = :type) "
+                  "AND NOT EXISTS (SELECT 1 FROM COURS c "
+                  "WHERE c.ID_SALLE = s.ID_SALLE AND c.DATE_DEBUT < :fin "
+                  "AND c.DATE_FIN > :debut) ORDER BY s.CAPACITE, s.ID_SALLE) "
+                  "WHERE ROWNUM = 1");
+    query.bindValue(":participants", participants);
+    query.bindValue(":type", type);
+    query.bindValue(":debut", debut);
+    query.bindValue(":fin", fin);
+    query.exec();
+
+    QSqlQueryModel *model = new QSqlQueryModel();
+    model->setQuery(std::move(query));
+    return model;
+}
+
 QSqlQueryModel *Salle::statistiquesParEtat()
 {
     QSqlQuery query(QSqlDatabase::database());

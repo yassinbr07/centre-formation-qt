@@ -13,6 +13,9 @@ class QTabWidget;
 class QDateTimeEdit;
 class QPushButton;
 class QTableView;
+class QSpinBox;
+class QComboBox;
+class QTimer;
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -33,6 +36,7 @@ private:
         void actualiserCours();
         void actualiserListeSalles();
         void verifierDisponibilites();
+        void verifierRecommandation();
         void rafraichirStatistiquesSalles();
         void rafraichirStatistiquesCours();
         void afficherStatistiquesSalle(int index);
@@ -74,6 +78,14 @@ private:
     QPushButton *boutonVerifierDisponibilites = nullptr;
     QTableView *tableDisponibilites = nullptr;
     QSqlQueryModel *modelDisponibilites = nullptr;
+    QSqlQueryModel *modelRecommandation = nullptr;
+    QSpinBox *participantsRecommandation = nullptr;
+    QDateTimeEdit *debutRecommandation = nullptr;
+    QDateTimeEdit *finRecommandation = nullptr;
+    QPushButton *boutonRecommandation = nullptr;
+    QComboBox *typeRecommandation = nullptr;
+    QTableView *tableRecommandation = nullptr;
+    QTimer *timerActualisationCours = nullptr;
     int idSalleSelectionnee = -1;
         int idCoursSelectionne = -1;
 };

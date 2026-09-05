@@ -19,6 +19,7 @@
 #include <QPrinter>
 #include <QSqlQueryModel>
 #include <QTabWidget>
+#include <QTimer>
 #include <QTextDocument>
 #include <QTextStream>
 #include <QVBoxLayout>
@@ -84,6 +85,63 @@ MainWindow::MainWindow(QWidget *parent)
     tableDisponibilites->setAlternatingRowColors(true);
     layoutDisponibilites->addWidget(tableDisponibilites);
     ongletsSalles->addTab(pageDisponibilitesSalles, "Disponibilites");
+
+    QWidget *pageRecommandation = new QWidget(ongletsSalles);
+    pageRecommandation->setObjectName("pageRecommandation");
+    QVBoxLayout *layoutRecommandation = new QVBoxLayout(pageRecommandation);
+    QHBoxLayout *ligneRecommandation = new QHBoxLayout();
+    QLabel *labelParticipantsRecommandation = new QLabel("Participants", pageRecommandation);
+    QLabel *labelDebutRecommandation = new QLabel("Debut", pageRecommandation);
+    QLabel *labelFinRecommandation = new QLabel("Fin", pageRecommandation);
+    QLabel *labelTypeRecommandation = new QLabel("Type", pageRecommandation);
+    labelParticipantsRecommandation->setObjectName("labelParticipantsRecommandation");
+    labelDebutRecommandation->setObjectName("labelDebutRecommandation");
+    labelFinRecommandation->setObjectName("labelFinRecommandation");
+    participantsRecommandation = new QSpinBox(pageRecommandation);
+    debutRecommandation = new QDateTimeEdit(pageRecommandation);
+    finRecommandation = new QDateTimeEdit(pageRecommandation);
+    boutonRecommandation = new QPushButton("Recommander", pageRecommandation);
+    typeRecommandation = new QComboBox(pageRecommandation);
+    boutonRecommandation->setObjectName("boutonRecommandation");
+    typeRecommandation->setObjectName("comboBoxTypeRecommandation");
+    typeRecommandation->addItems({"TOUS", "INFORMATIQUE", "CONFERENCE", "FORMATION"});
+    labelTypeRecommandation->setObjectName("labelTypeRecommandation");
+    participantsRecommandation->setObjectName("participantsRecommandation");
+    debutRecommandation->setObjectName("debutRecommandation");
+    finRecommandation->setObjectName("finRecommandation");
+    participantsRecommandation->setMinimum(1);
+    participantsRecommandation->setMinimumWidth(100);
+    typeRecommandation->setMinimumWidth(150);
+    for (QDateTimeEdit *champ : {debutRecommandation, finRecommandation}) {
+        champ->setCalendarPopup(true);
+        champ->setDisplayFormat("dd/MM/yyyy HH:mm");
+        champ->setMinimumWidth(190);
+    }
+    debutRecommandation->setDateTime(QDateTime::currentDateTime());
+    finRecommandation->setDateTime(debutRecommandation->dateTime().addSecs(3600));
+    ligneRecommandation->addWidget(labelParticipantsRecommandation);
+    ligneRecommandation->addWidget(participantsRecommandation);
+    ligneRecommandation->addWidget(labelDebutRecommandation);
+    ligneRecommandation->addWidget(debutRecommandation);
+    ligneRecommandation->addWidget(labelFinRecommandation);
+    ligneRecommandation->addWidget(finRecommandation);
+    ligneRecommandation->addWidget(labelTypeRecommandation);
+    ligneRecommandation->addWidget(typeRecommandation);
+    ligneRecommandation->addWidget(boutonRecommandation);
+    layoutRecommandation->addLayout(ligneRecommandation);
+    QLabel *texteRecommandation = new QLabel(
+        "La salle proposee est la plus petite salle disponible repondant a vos besoins.",
+        pageRecommandation);
+    texteRecommandation->setObjectName("texteRecommandation");
+    layoutRecommandation->addWidget(texteRecommandation);
+    tableRecommandation = new QTableView(pageRecommandation);
+    tableRecommandation->setObjectName("tableViewRecommandation");
+    tableRecommandation->setMinimumSize(0, 0);
+    tableRecommandation->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    tableRecommandation->setAlternatingRowColors(true);
+    tableRecommandation->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    layoutRecommandation->addWidget(tableRecommandation);
+    ongletsSalles->addTab(pageRecommandation, "Recommandation");
     ui->horizontalLayoutSalles->addWidget(ongletsSalles);
 
     ongletsCours = new QTabWidget(ui->tabGestionCours);
@@ -179,6 +237,17 @@ MainWindow::MainWindow(QWidget *parent)
         "#pushButtonViderCours { background: #64748B; }"
         "#pushButtonViderCours:hover { background: #475569; }"
         "#boutonVerifierDisponibilites { background: #1677FF; color: white; min-height: 38px; border-radius: 6px; }"
+        "#boutonRecommandation { background: #22A06B; color: white; min-height: 38px; border-radius: 6px; }"
+        "#labelTypeRecommandation, #texteRecommandation { color: #334155; background: transparent; }"
+        "#comboBoxTypeRecommandation { color: #1F2937; background: #FFFFFF; min-height: 36px; border: 1px solid #CBD5E1; border-radius: 6px; }"
+        "#pageRecommandation { background: #F4F7FB; }"
+        "#labelParticipantsRecommandation, #labelDebutRecommandation, #labelFinRecommandation { color: #334155; background: transparent; }"
+        "#participantsRecommandation, #debutRecommandation, #finRecommandation { color: #1F2937; background: #FFFFFF; }"
+        "#tableViewRecommandation { color: #1F2937; background-color: #FFFFFF; alternate-background-color: #F1F5F9; border: 1px solid #D5DEE8; }"
+        "#tableViewRecommandation::item { color: #1F2937; background-color: transparent; }"
+        "#tableViewRecommandation::item:alternate { background-color: #F1F5F9; }"
+        "#tableViewRecommandation::item:selected { color: #FFFFFF; background-color: #075985; }"
+        "#tableViewRecommandation QHeaderView::section { color: #FFFFFF; background: #173B57; border: none; padding: 8px; }"
         "QTableView { border: none; border-radius: 10px; gridline-color: #E7EDF3; "
         "selection-background-color: #DCEBFF; selection-color: #173B57; }"
         "QTableView::item { padding: 8px; }"
@@ -238,6 +307,8 @@ MainWindow::MainWindow(QWidget *parent)
             this, &MainWindow::afficherStatistiquesSalle);
             connect(boutonVerifierDisponibilites, &QPushButton::clicked,
                 this, &MainWindow::verifierDisponibilites);
+                connect(boutonRecommandation, &QPushButton::clicked,
+                    this, &MainWindow::verifierRecommandation);
         connect(ui->pushButtonRechercherSalle, &QPushButton::clicked,
             this, &MainWindow::rechercherSalles);
         connect(ui->pushButtonReinitialiserRechercheSalle, &QPushButton::clicked,
@@ -269,6 +340,11 @@ MainWindow::MainWindow(QWidget *parent)
         rafraichirStatistiquesSalles();
         rafraichirStatistiquesCours();
         verifierDisponibilites();
+        verifierRecommandation();
+        timerActualisationCours = new QTimer(this);
+        timerActualisationCours->setInterval(60000);
+        connect(timerActualisationCours, &QTimer::timeout, this, &MainWindow::actualiserCours);
+        timerActualisationCours->start();
 }
 
 MainWindow::~MainWindow()
@@ -276,6 +352,7 @@ MainWindow::~MainWindow()
     delete modelSalles;
     delete modelCours;
     delete modelDisponibilites;
+    delete modelRecommandation;
     delete ui;
 }
 
@@ -326,6 +403,25 @@ void MainWindow::verifierDisponibilites()
     delete modelDisponibilites;
     modelDisponibilites = nouveauModele;
     tableDisponibilites->setModel(modelDisponibilites);
+}
+
+void MainWindow::verifierRecommandation()
+{
+    if (finRecommandation->dateTime() <= debutRecommandation->dateTime()) {
+        QMessageBox::warning(this, "Recommandation", "La date de fin doit etre posterieure a la date de debut.");
+        return;
+    }
+
+    QSqlQueryModel *nouveauModele = Salle().recommanderSalle(
+        participantsRecommandation->value(), debutRecommandation->dateTime(),
+        finRecommandation->dateTime(), typeRecommandation->currentText());
+    delete modelRecommandation;
+    modelRecommandation = nouveauModele;
+    tableRecommandation->setModel(modelRecommandation);
+    if (modelRecommandation->rowCount() == 0) {
+        QMessageBox::information(this, "Recommandation",
+                                 "Aucune salle active ne convient a ces criteres.");
+    }
 }
 
 void MainWindow::actualiserCours()
@@ -487,7 +583,9 @@ void MainWindow::afficherStatistiquesSalle(int index)
 
 void MainWindow::afficherStatistiquesCours(int index)
 {
-    if (index == 1) {
+    if (index == 0) {
+        actualiserCours();
+    } else if (index == 1) {
         rafraichirStatistiquesCours();
     }
 }
@@ -606,7 +704,7 @@ void MainWindow::exporterCoursPdf()
     exporterModelePdf(modelCours, "planning_cours",
                       "Planning des cours",
                       {"ID", "Intitule", "Domaine", "Date de debut", "Date de fin",
-                       "Participants", "ID Salle"}, true);
+                       "Participants", "ID Salle", "Statut"}, true);
 }
 
 void MainWindow::reinitialiserRechercheSalle()
