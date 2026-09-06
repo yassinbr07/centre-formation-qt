@@ -152,6 +152,27 @@ QSqlQueryModel *Cours::afficher()
     return model;
 }
 
+QSqlQueryModel *Cours::coursImminents(int delaiMinutes)
+{
+    QSqlQuery query(QSqlDatabase::database());
+    query.prepare("SELECT ID_COURS, INTITULE, DOMAINE, DATE_DEBUT, DATE_FIN, "
+                  "NB_PARTICIPANTS, ID_SALLE, CASE "
+                  "WHEN SYSDATE < DATE_DEBUT THEN 'A_VENIR' "
+                  "WHEN SYSDATE >= DATE_DEBUT AND SYSDATE < DATE_FIN THEN 'EN_COURS' "
+                  "ELSE 'TERMINE' END AS STATUT, "
+                  "ROUND((CAST(DATE_DEBUT AS DATE) - SYSDATE) * 1440) "
+                  "AS MINUTES_RESTANTES FROM COURS "
+                  "WHERE DATE_DEBUT >= SYSDATE "
+                  "AND DATE_DEBUT <= SYSDATE + (:delaiMinutes / 1440) "
+                  "ORDER BY DATE_DEBUT");
+    query.bindValue(":delaiMinutes", qMax(1, delaiMinutes));
+    query.exec();
+
+    QSqlQueryModel *model = new QSqlQueryModel();
+    model->setQuery(std::move(query));
+    return model;
+}
+
 QSqlQueryModel *Cours::statistiquesParDomaine()
 {
     QSqlQuery query(QSqlDatabase::database());

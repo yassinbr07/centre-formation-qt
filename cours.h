@@ -33,6 +33,7 @@ public:
     int existeConflitHoraire(const QDateTime &debut, const QDateTime &fin,
                              int idSalle, int idCoursExclu = -1);
     QSqlQueryModel *afficher();
+    QSqlQueryModel *coursImminents(int delaiMinutes);
     QSqlQueryModel *statistiquesParDomaine();
     QSqlQueryModel *rechercherTrier(const QString &intitule,
                                     const QString &domaine,

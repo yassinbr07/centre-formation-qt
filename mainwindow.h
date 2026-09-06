@@ -11,11 +11,14 @@ class QSqlQueryModel;
 class QChartView;
 class QTabWidget;
 class QDateTimeEdit;
+class QLabel;
+class QLineEdit;
 class QPushButton;
 class QTableView;
 class QSpinBox;
 class QComboBox;
 class QTimer;
+class QTextBrowser;
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -33,14 +36,15 @@ public:
 
 private:
     void actualiserSalles();
-        void actualiserCours();
-        void actualiserListeSalles();
-        void verifierDisponibilites();
-        void verifierRecommandation();
-        void rafraichirStatistiquesSalles();
-        void rafraichirStatistiquesCours();
-        void afficherStatistiquesSalle(int index);
-        void afficherStatistiquesCours(int index);
+    void actualiserCours();
+    void actualiserListeSalles();
+    void verifierDisponibilites();
+    void envoyerDemandeAssistantSalles();
+    void actualiserAlertes();
+    void rafraichirStatistiquesSalles();
+    void rafraichirStatistiquesCours();
+    void afficherStatistiquesSalle(int index);
+    void afficherStatistiquesCours(int index);
     void rechercherSalles();
     void rechercherCours();
     bool exporterModelePdf(QSqlQueryModel *model, const QString &nomFichier,
@@ -78,15 +82,18 @@ private:
     QPushButton *boutonVerifierDisponibilites = nullptr;
     QTableView *tableDisponibilites = nullptr;
     QSqlQueryModel *modelDisponibilites = nullptr;
-    QSqlQueryModel *modelRecommandation = nullptr;
-    QSpinBox *participantsRecommandation = nullptr;
-    QDateTimeEdit *debutRecommandation = nullptr;
-    QDateTimeEdit *finRecommandation = nullptr;
-    QPushButton *boutonRecommandation = nullptr;
-    QComboBox *typeRecommandation = nullptr;
-    QTableView *tableRecommandation = nullptr;
+    QSqlQueryModel *modelAssistantSalles = nullptr;
+    QTextBrowser *historiqueAssistantSalles = nullptr;
+    QLineEdit *demandeAssistantSalles = nullptr;
+    QPushButton *boutonAssistantSalles = nullptr;
+    QTableView *tableAssistantSalles = nullptr;
+    QSqlQueryModel *modelAlertes = nullptr;
+    QSpinBox *delaiAlertes = nullptr;
+    QPushButton *boutonActualiserAlertes = nullptr;
+    QLabel *messageAlertes = nullptr;
+    QTableView *tableAlertes = nullptr;
     QTimer *timerActualisationCours = nullptr;
     int idSalleSelectionnee = -1;
-        int idCoursSelectionne = -1;
+    int idCoursSelectionne = -1;
 };
 #endif // MAINWINDOW_H

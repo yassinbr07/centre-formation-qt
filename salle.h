@@ -30,8 +30,7 @@ public:
     bool ajouter();
     QSqlQueryModel *afficher();
     QSqlQueryModel *sallesDisponibles(const QDateTime &debut, const QDateTime &fin);
-    QSqlQueryModel *recommanderSalle(int participants, const QDateTime &debut,
-                                     const QDateTime &fin, const QString &type);
+    QSqlQueryModel *assistantSalles(const QDateTime &debut, const QDateTime &fin);
     QSqlQueryModel *statistiquesParEtat();
     QSqlQueryModel *rechercherTrier(const QString &nom,
                                     const QString &type,
